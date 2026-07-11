@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="国际大厂炫技极简提问系统。支持全自动阻尼减速抽选算法、一键导入Excel与高一15班名册大屏矩阵。">
+  <title>智慧随机提问大师 Pro | 国际大厂全息量子大屏交互提问系统</title>
+  <link rel="stylesheet" href="index.css">
+  <!-- 引入 GSAP 3 高阶动画引擎 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- 引入 SheetJS 实现离线一键表格名单导入 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- 赛博全息背景 -->
+  <div class="cyber-background">
+    <div class="ambient-light-1"></div>
+    <div class="ambient-light-2"></div>
+  </div>
+  <div class="cyber-grid"></div>
+  <div class="scan-line"></div>
+
+  <!-- 庆祝礼花与能量粒子画布 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 吐司通知条 -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- 核心主应用容器 -->
+  <main class="app-container">
+    <!-- 顶部极简导航栏 -->
+    <header class="header-bar">
+      <div class="brand-section" id="btn-switch-class" title="点击导入或管理名单">
+        <div class="brand-badge">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+        </div>
+        <span id="current-class-name" style="font-weight:800; font-size:1rem; color:#fff; letter-spacing:0.5px;">未导入名单</span>
+      </div>
+
+      <!-- 顶部操作区 -->
+      <div class="top-actions">
+        <!-- 音效开关 -->
+        <button class="btn btn-glass" id="btn-toggle-audio" title="开启/关闭音效">
+          <span id="audio-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </span>
+        </button>
+
+        <!-- 提问参数配置 -->
+        <button class="btn btn-glass" id="btn-open-settings" title="提问配置">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <!-- 隐形授课名单锁定保护 -->
+        <button class="btn btn-glass" id="btn-lock-roster">
+          <span id="lock-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <span id="lock-text">锁定名单</span>
+        </button>
+
+        <!-- 一键导入名单 -->
+        <button class="btn btn-primary" id="btn-open-import" title="导入名单">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          <span>导入名单</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 仪表盘上方区 (提问展示与排行榜) -->
+    <section class="main-dashboard-grid">
+      <!-- 核心提问展示横幅 -->
+      <div class="hero-stage-card" id="hero-card">
+        <div class="stage-card-inner">
+          <div class="status-pill" id="stage-status-pill">
+            <span class="status-dot" style="background-color:var(--accent-primary); box-shadow:0 0 6px var(--accent-primary);"></span>
+            <span>提问就绪</span>
+          </div>
+          
+          <div id="name-display-box" style="width:100%; display:flex; align-items:center; justify-content:center; flex:1;">
+            <div class="hero-name-text" id="hero-name-text">等待导入名单</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧常驻榜单面板 -->
+      <aside class="sidebar-panel-group">
+        <!-- 提问热度排行榜 -->
+        <div class="panel-section">
+          <h3 class="panel-title">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--accent-primary);">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span>高频排行榜</span>
+          </h3>
+          <div id="top-list-container" class="top-list-container">
+            <div class="empty-state-text">暂无排行数据</div>
+          </div>
+        </div>
+
+        <!-- 提问实时动态 -->
+        <div class="panel-section">
+          <h3 class="panel-title">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-primary);">
+              <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/>
+            </svg>
+            <span>动态流水</span>
+          </h3>
+          <div id="history-log-container" class="history-log-container">
+            <div class="empty-state-text">等待提问开始...</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 下方全班名单全显矩阵 -->
+    <section class="roster-matrix-container">
+      <div class="roster-header">
+        <h3>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px;">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span style="vertical-align:middle;">全班名单矩阵</span>
+          <span class="coverage-badge" id="grid-coverage-text">已抽 0%</span>
+        </h3>
+        <button class="btn btn-glass" id="btn-reset-pool" style="padding:4px 10px; font-size:0.75rem;">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+          <span>重置统计</span>
+        </button>
+      </div>
+      <div class="student-matrix" id="student-matrix">
+        <!-- JS 自动渲染或空状态占位符 -->
+      </div>
+    </section>
+
+    <!-- 底部极简仪表控制台 -->
+    <footer class="bottom-control-deck">
+      <!-- 左侧：提问进度条 -->
+      <div class="minimal-stats-left">
+        <span style="font-size:0.8rem; color:var(--text-secondary);">提问进度: <strong id="stat-unique-picks" style="color:var(--accent-primary);">0</strong> / <span id="grid-student-count">0</span></span>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- 中间：核心全自动提问大按钮 -->
+      <div class="action-center">
+        <button class="btn-quantum-draw" id="btn-start-draw">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
+            <polygon points="6 3 20 12 6 21 6 3"/>
+          </svg>
+          <span>开始提问</span>
+        </button>
+      </div>
+
+      <!-- 右侧：简洁数据提问总人次 -->
+      <div class="minimal-stats-right">
+        <span style="font-size:0.8rem; color:var(--text-secondary);">总计提问 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 人次</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       模态框 1：提问配置参数中心
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>提问参数设置</h2>
+        <button class="close-btn" data-close="modal-settings">×</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:20px; padding:24px 30px;">
+        <!-- 1. 提问人数模式 -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">一次抽取人数</label>
+          <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
+            <button class="config-btn active" data-count="1">1人提问</button>
+            <button class="config-btn" data-count="2">2人互答</button>
+            <button class="config-btn" data-count="4">4人研讨</button>
+          </div>
+        </div>
+
+        <!-- 2. 提问速度控制 -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">滚动抽选速度</label>
+          <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
+            <button class="config-btn" data-speed="slow">慢速悬念</button>
+            <button class="config-btn active" data-speed="normal">标准经典</button>
+            <button class="config-btn" data-speed="fast">闪电极速</button>
+          </div>
+        </div>
+
+        <!-- 3. 重复模式控制 -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">去重机制</label>
+          <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
+            <button class="config-btn active" id="mode-repeat">允许重复</button>
+            <button class="config-btn" id="mode-norepeat">不重复提问</button>
+          </div>
+        </div>
+
+        <!-- 4. 高频提问王统计展示 -->
+        <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
+          <span style="color:var(--text-secondary);">提问高频王:</span>
+          <span id="stat-max-student" style="color:var(--win-color); font-weight:700;">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       模态框 2：一键导入名单控制中心 (删除了高一15班一键重置 tab 按钮)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>一键导入名单</h2>
+        <button class="close-btn" data-close="modal-import">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:12px; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+          <button class="btn btn-primary" data-import-tab="file">📁 导入 Excel 或 TXT/CSV 文件</button>
+          <button class="btn btn-glass" data-import-tab="paste">📋 智能文本粘贴导入</button>
+        </div>
+
+        <!-- 拖放文件 -->
+        <div id="import-panel-file">
+          <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.txt" style="display:none;">
+          <div style="border:2px dashed var(--accent-primary); background:rgba(6,182,212,0.05); padding:40px; border-radius:var(--radius-lg); text-align:center; cursor:pointer;" id="dropzone-area">
+            <div style="margin-bottom:12px; color:var(--accent-primary);">
+              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" style="display:inline-block;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+              </svg>
+            </div>
+            <h3 style="color:#fff; margin-bottom:8px;">点击或将 Excel/TXT 表格文件拖放至此处</h3>
+            <p style="color:var(--text-secondary); font-size:0.9rem;">自动识别 Excel “姓名”、“学生”或首列名单，自动剔除空行和多余序号</p>
+            <p style="color:var(--text-secondary); font-size:0.82rem; margin-top:14px; border-top:1px dashed rgba(255,255,255,0.08); padding-top:10px;">
+              或直接 <a href="#" id="btn-load-sample-quick" style="color:var(--accent-primary); font-weight:700; text-decoration:underline;">加载虚拟模拟班级 (60人)</a> · <a href="#" id="btn-clear-roster" style="color:#f43f5e; text-decoration:underline;">清空当前名单</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- 粘贴文本 -->
+        <div id="import-panel-paste" class="hidden">
+          <textarea id="paste-textarea" style="width:100%; height:160px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:16px; color:#fff; outline:none; font-size:1rem;" placeholder="支持直接粘贴微信/Word等格式，例如：&#10;1. 张三&#10;2. 李四&#10;3. 王五"></textarea>
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:14px;">
+            <button class="btn btn-primary" id="btn-parse-paste">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="btn-svg-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>智能识别</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 预览结果与自定义挑选 -->
+        <div id="import-preview-box" style="display:none; margin-top:20px; background:rgba(255,255,255,0.04); padding:16px; border-radius:14px; border:1px solid rgba(255,255,255,0.1);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+            <span style="font-weight:700; color:#fff; font-size:0.95rem;">
+              核对与自选 (<span style="color:var(--accent-primary);" id="preview-selected-count">0</span>/<span id="preview-total-count">0</span>人)
+              <span style="font-size:0.75rem; font-weight:normal; color:rgba(255,255,255,0.5); margin-left:6px;">💡 点击标签切换勾选/取消，支持手动补充</span>
+            </span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button class="btn btn-glass" id="btn-preview-select-all" style="padding:4px 10px; font-size:0.8rem;">✓ 全选</button>
+              <button class="btn btn-glass" id="btn-preview-invert" style="padding:4px 10px; font-size:0.8rem;">⟲ 反选</button>
+              <input type="text" id="custom-add-name-input" placeholder="输入姓名补充..." style="background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:5px 10px; color:#fff; outline:none; width:115px; font-size:0.85rem;">
+              <button class="btn btn-glass" id="btn-custom-add-name" style="padding:4px 10px; font-size:0.8rem; border-color:rgba(6,182,212,0.5);">+ 添加</button>
+            </div>
+          </div>
+          <div id="preview-cloud" style="display:flex; flex-wrap:wrap; gap:8px; max-height:165px; overflow-y:auto; padding:10px; background:rgba(0,0,0,0.3); border-radius:10px; margin-bottom:14px;"></div>
+          <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px;">
+            <input type="text" id="new-class-name" value="新授课班级" style="background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:6px 12px; color:#fff; outline:none;">
+            <button class="btn btn-primary" id="btn-save-import">✨ 导入勾选同学并生效</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏幕最右上角专属隐形感应空白盲区 (top:0, right:0，长宽95x75px，没有任何可见形态；双击或按压1.5秒解开) -->
+  <div id="secret-unlock-zone" style="display:none; position:fixed; top:0; right:0; width:95px; height:75px; z-index:999999; cursor:default;"></div>
+
+  <script src="students.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
