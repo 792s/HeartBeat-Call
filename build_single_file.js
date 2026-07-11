@@ -37,7 +37,7 @@ html = html.replace(
   `<script>\n${combinedJs}\n</script>`
 );
 
-const outName = '智慧点名大师Pro-单文件独立便携版.html';
+const outName = '课堂互动系统Pro-单文件便携版.html';
 const outPath = path.join(__dirname, outName);
 fs.writeFileSync(outPath, html, 'utf8');
 console.log(`Successfully generated standalone HTML file: ${outName} (${(html.length / 1024).toFixed(1)} KB)`);

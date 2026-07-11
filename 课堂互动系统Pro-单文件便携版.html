@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="国际大厂炫技极简提问系统。支持全自动阻尼减速抽选算法、一键导入Excel与高一15班名册大屏矩阵。">
+  <meta name="description" content="课堂互动空间">
+  <meta name="author" content="shen">
+  <meta name="copyright" content="Designed & Created by shen">
   <title>&#8203;</title>
   <style>
 /* --- Embedded index.css --- */
 /* ==========================================================================
-   智慧随机提问大师 Pro - 极客量子全息 HUD 视觉系统 (index.css)
-   布局极致净化版：
-   1. 底部栏彻底重组，删除所有拥挤按钮，只留核心提问、进度条、人次统计。
-   2. 辅助设置（人数、速度、去重）优雅移入齿轮模态框。
-   3. 全显 Roster 网格，超高面积占比 (59vh)，保证大屏极致舒展。
+   课堂互动空间 Pro - HUD 互动视觉系统 (index.css)
+   Designed & Created by shen
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap');
@@ -946,9 +945,10 @@ html, body {
 </style>
   <!-- 引入 GSAP 3 高阶动画引擎 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <!-- 引入 SheetJS 实现离线一键表格名单导入 -->
+  <!-- 引入 SheetJS 实现表格名单解析 -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
+<!-- Copyright (c) 792. All rights reserved. -->
 <body>
   <!-- 赛博全息背景 -->
   <div class="cyber-background">
@@ -988,8 +988,8 @@ html, body {
           </span>
         </button>
 
-        <!-- 提问参数配置 -->
-        <button class="btn btn-glass" id="btn-open-settings" title="提问配置">
+        <!-- 互动参数配置 -->
+        <button class="btn btn-glass" id="btn-open-settings" title="参数设置">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -1018,12 +1018,12 @@ html, body {
 
     <!-- 仪表盘上方区 (提问展示与排行榜) -->
     <section class="main-dashboard-grid">
-      <!-- 核心提问展示横幅 -->
+      <!-- 核心互动展示横幅 -->
       <div class="hero-stage-card" id="hero-card">
         <div class="stage-card-inner">
           <div class="status-pill" id="stage-status-pill">
             <span class="status-dot" style="background-color:var(--accent-primary); box-shadow:0 0 6px var(--accent-primary);"></span>
-            <span>提问就绪</span>
+            <span>准备就绪</span>
           </div>
           
           <div id="name-display-box" style="width:100%; display:flex; align-items:center; justify-content:center; flex:1;">
@@ -1034,7 +1034,7 @@ html, body {
 
       <!-- 右侧常驻榜单面板 -->
       <aside class="sidebar-panel-group">
-        <!-- 提问热度排行榜 -->
+        <!-- 热度排行榜 -->
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--accent-primary);">
@@ -1047,7 +1047,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 提问实时动态 -->
+        <!-- 实时动态 -->
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-primary);">
@@ -1056,7 +1056,7 @@ html, body {
             <span>动态流水</span>
           </h3>
           <div id="history-log-container" class="history-log-container">
-            <div class="empty-state-text">等待提问开始...</div>
+            <div class="empty-state-text">等待互动开始...</div>
           </div>
         </div>
       </aside>
@@ -1084,56 +1084,56 @@ html, body {
       </div>
     </section>
 
-    <!-- 底部极简仪表控制台 -->
+    <!-- 底部极简控制台 -->
     <footer class="bottom-control-deck">
-      <!-- 左侧：提问进度条 -->
+      <!-- 左侧：参与进度条 -->
       <div class="minimal-stats-left">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">提问进度: <strong id="stat-unique-picks" style="color:var(--accent-primary);">0</strong> / <span id="grid-student-count">0</span></span>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">参与进度: <strong id="stat-unique-picks" style="color:var(--accent-primary);">0</strong> / <span id="grid-student-count">0</span></span>
         <div class="progress-bar-track">
           <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%;"></div>
         </div>
       </div>
 
-      <!-- 中间：核心全自动提问大按钮 -->
+      <!-- 中间：核心全自动选择大按钮 -->
       <div class="action-center">
         <button class="btn-quantum-draw" id="btn-start-draw">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
             <polygon points="6 3 20 12 6 21 6 3"/>
           </svg>
-          <span>开始提问</span>
+          <span>开始选择</span>
         </button>
       </div>
 
-      <!-- 右侧：简洁数据提问总人次 -->
+      <!-- 右侧：简洁数据统计总计 -->
       <div class="minimal-stats-right">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">总计提问 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 人次</span>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">总计记录 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 次</span>
       </div>
     </footer>
   </main>
 
   <!-- ======================================================================
-       模态框 1：提问配置参数中心
+       模态框 1：参数设置中心
        ====================================================================== -->
   <div class="modal-backdrop" id="modal-settings">
     <div class="modal-card" style="max-width: 480px;">
       <div class="modal-header">
-        <h2>提问参数设置</h2>
+        <h2>互动参数设置</h2>
         <button class="close-btn" data-close="modal-settings">×</button>
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:20px; padding:24px 30px;">
-        <!-- 1. 提问人数模式 -->
+        <!-- 1. 人数模式 -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">一次抽取人数</label>
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">一次选择人数</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
-            <button class="config-btn active" data-count="1">1人提问</button>
-            <button class="config-btn" data-count="2">2人互答</button>
-            <button class="config-btn" data-count="4">4人研讨</button>
+            <button class="config-btn active" data-count="1">单人选择</button>
+            <button class="config-btn" data-count="2">双人互动</button>
+            <button class="config-btn" data-count="4">四人小组</button>
           </div>
         </div>
 
-        <!-- 2. 提问速度控制 -->
+        <!-- 2. 速度控制 -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">滚动抽选速度</label>
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">滚动选择速度</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
             <button class="config-btn" data-speed="slow">慢速悬念</button>
             <button class="config-btn active" data-speed="normal">标准经典</button>
@@ -1146,19 +1146,19 @@ html, body {
           <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">去重机制</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
             <button class="config-btn active" id="mode-repeat">允许重复</button>
-            <button class="config-btn" id="mode-norepeat">不重复提问</button>
+            <button class="config-btn" id="mode-norepeat">每轮去重</button>
           </div>
         </div>
 
-        <!-- 4. 高频提问王统计展示 -->
+        <!-- 4. 统计之星展示 -->
         <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
-          <span style="color:var(--text-secondary);">提问高频王:</span>
+          <span style="color:var(--text-secondary);">活跃之星:</span>
           <span id="stat-max-student" style="color:var(--win-color); font-weight:700;">-</span>
         </div>
 
-        <!-- 知识产权专属署名底标 -->
-        <div style="text-align:center; font-size:0.75rem; color:rgba(255,255,255,0.28); padding-top:6px; letter-spacing:0.5px;">
-          Created with ♥ by <span style="color:var(--accent-primary); font-weight:700;">792</span> · Classroom Interaction System
+        <!-- 知识产权专属底标 (极其隐蔽微小) -->
+        <div style="text-align:center; font-size:0.7rem; color:rgba(255,255,255,0.12); padding-top:6px; letter-spacing:0.5px; user-select:none;">
+          Created with ♥ by <span style="color:var(--accent-primary); font-weight:700;">shen</span> · Classroom Interaction System
         </div>
       </div>
     </div>
@@ -1231,11 +1231,6 @@ html, body {
     </div>
   </div>
 
-  <!-- 知识产权与出品微小隐蔽水印 (屏幕底角极淡显示，悬停发光) -->
-  <div class="copyright-792" title="Classroom Quantum Interaction System · Designed & Created by 792">
-    <span>SYSTEM ARCHITECTURE © 792</span>
-  </div>
-
   <!-- 屏幕最右上角专属隐形感应空白盲区 (top:0, right:0，长宽95x75px，没有任何可见形态；双击或按压1.5秒解开) -->
   <div id="secret-unlock-zone" style="display:none; position:fixed; top:0; right:0; width:95px; height:75px; z-index:999999; cursor:default;"></div>
 
@@ -1288,11 +1283,8 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 // --- Embedded app.js ---
 /**
  * ============================================================================
- * 智慧随机提问大师 Pro - 国际大厂炫技前端交互引擎 (app.js)
- * 1. 核心诉求：物理阻尼非线性减速，全自动真随机抽选自停
- * 2. 大屏布局：全班 74 人矩阵全显同屏，提问榜单与动态常驻面板渲染
- * 3. 硬件集成：支持 PPT 翻页笔 (下翻提问、上翻撤销、空格/Enter控制)
- * 4. 内置 Web Audio 电影级音效，完全零依赖、零外置音频
+ * 课堂互动空间 Pro - 前端交互引擎 (app.js)
+ * Designed & Created by shen
  * ============================================================================
  */
 
@@ -1300,7 +1292,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
   'use strict';
 
   console.log(
-    '%c SYSTEM ARCHITECTURE %c Designed & Engineered by 792 ',
+    '%c CLASSROOM INTERACTION MATRIX %c Designed & Created by shen ',
     'background:#06b6d4;color:#fff;font-weight:bold;padding:3px 6px;border-radius:4px 0 0 4px;',
     'background:#0f172a;color:#38bdf8;font-weight:bold;padding:3px 8px;border-radius:0 4px 4px 0;'
   );
@@ -1443,7 +1435,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
           if (data.className) {
             document.getElementById('current-class-name').textContent = data.className;
           }
-          document.getElementById('hero-name-text').textContent = '准备就绪 · 点击提问';
+          document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
           syncNoRepeatUI();
           syncLockStateUI();
           renderStudentMatrix();
@@ -1476,7 +1468,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     }));
     pickHistory = [];
     document.getElementById('current-class-name').textContent = window.defaultClassName || "AI 智能模拟演示班级 (60人)";
-    document.getElementById('hero-name-text').textContent = '准备就绪 · 点击提问';
+    document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
     renderStudentMatrix();
     updateDashboardStats();
     syncLockStateUI();
@@ -1583,11 +1575,11 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     const recent = pickHistory.slice(-15).reverse(); // 显示最近15次记录
 
     if (recent.length === 0) {
-      logContainer.innerHTML = `<div class="empty-state-text">等待提问开始...</div>`;
+      logContainer.innerHTML = `<div class="empty-state-text">等待互动开始...</div>`;
     } else {
       logContainer.innerHTML = recent.map((h, idx) => `
         <div class="log-row-item">
-          <span>#${pickHistory.length - idx} 提问中签: <strong class="log-student">${h.name}</strong></span>
+          <span>#${pickHistory.length - idx} 选中: <strong class="log-student">${h.name}</strong></span>
           <span class="log-time">${h.time}</span>
         </div>
       `).join('');
@@ -1617,7 +1609,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
         if (s.pickCount === 0) eligibleIndices.push(idx);
       });
       if (eligibleIndices.length === 0) {
-        showToast('全班已完成一轮提问，提问池自动重置重开！', 'info');
+        showToast('所有人已完成一轮互动，已自动开始新一轮！', 'info');
         currentStudents.forEach(s => s.pickCount = 0);
         eligibleIndices = currentStudents.map((_, i) => i);
       }
@@ -1632,7 +1624,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon spin-icon">
         <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
       </svg>
-      <span>量子提问抽取中...</span>
+      <span>正在随机选择中...</span>
     `;
 
     const pill = document.getElementById('stage-status-pill');
@@ -1640,7 +1632,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon spin-icon" style="margin-right:4px;">
         <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
       </svg>
-      <span>全自动阻尼减速抽选...</span>
+      <span>正在随机选择...</span>
     `;
 
     const elDisplayBox = document.getElementById('name-display-box');
@@ -1742,7 +1734,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--win-color)" stroke-width="2.5" class="btn-svg-icon" style="margin-right:4px;">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
-        <span>提问已锁定 · 累计中签 ${count} 次</span>
+        <span>已被选中 · 累计记录 ${count} 次</span>
       `;
     } else {
       elDisplayBox.innerHTML = `
@@ -1754,7 +1746,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--win-color)" stroke-width="2.5" class="btn-svg-icon" style="margin-right:4px;">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
         </svg>
-        <span>研讨小组已锁定</span>
+        <span>已锁定小组</span>
       `;
     }
 
@@ -1782,7 +1774,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
         <polygon points="5 3 19 12 5 21 5 3"/>
       </svg>
-      <span>开启随机提问</span>
+      <span>开始选择</span>
     `;
     isSpinning = false;
   }
@@ -1790,7 +1782,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
   // --- 一键撤销上次点名 ---
   function undoLastPick() {
     if (isSpinning || lastPickedNames.length === 0) {
-      showToast('⚠️ 当前无最近提问记录供撤销', 'warning');
+      showToast('⚠️ 当前无最近记录供撤销', 'warning');
       return;
     }
     lastPickedNames.forEach(name => {
@@ -1805,7 +1797,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     });
 
     const undoneNames = lastPickedNames.join('、');
-    showToast(`↩️ 已撤销对【${undoneNames}】的提问，数据已回滚`, 'success');
+    showToast(`↩️ 已撤销对【${undoneNames}】的记录，统计已回滚`, 'success');
     lastPickedNames = [];
     renderStudentMatrix();
     updateDashboardStats();
@@ -2063,7 +2055,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
         document.querySelectorAll('[data-count]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         drawCount = parseInt(btn.dataset.count, 10) || 1;
-        showToast(`提问人数已设置为: ${drawCount}人模式`, 'info');
+        showToast(`选择人数已设置为: ${drawCount}人模式`, 'info');
       });
     });
 
@@ -2083,7 +2075,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       this.classList.add('active');
       document.getElementById('mode-norepeat').classList.remove('active');
       saveState();
-      showToast('提问模式: 允许重复抽选', 'info');
+      showToast('模式: 允许重复抽选', 'info');
     });
 
     document.getElementById('mode-norepeat').addEventListener('click', function () {
@@ -2091,7 +2083,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       this.classList.add('active');
       document.getElementById('mode-repeat').classList.remove('active');
       saveState();
-      showToast('提问模式: 不重复抽选直至全员轮空', 'info');
+      showToast('模式: 不重复直至全员轮空', 'info');
     });
 
     // 音效开关
@@ -2107,7 +2099,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
           </svg>
         `;
         label.textContent = '声效开启';
-        showToast('提问音效已开启', 'info');
+        showToast('音效已开启', 'info');
       } else {
         icon.innerHTML = `
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -2115,7 +2107,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
           </svg>
         `;
         label.textContent = '静音';
-        showToast('提问音效已静音', 'info');
+        showToast('音效已静音', 'info');
       }
     });
 
@@ -2360,7 +2352,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       const className = document.getElementById('new-class-name').value.trim() || '新授课班级';
       currentStudents = selectedItems.map(item => ({ name: item.name, pickCount: 0 }));
       document.getElementById('current-class-name').textContent = className;
-      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击提问';
+      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
       renderStudentMatrix();
       updateDashboardStats();
       syncLockStateUI();
@@ -2371,13 +2363,13 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 
     // 统计重置
     document.getElementById('btn-reset-pool').addEventListener('click', () => {
-      if (!confirm('确定要清空并重置当前班级的所有提问记录吗？')) return;
+      if (!confirm('确定要清空并重置当前的所有互动记录吗？')) return;
       currentStudents.forEach(s => s.pickCount = 0);
       pickHistory = [];
       renderStudentMatrix();
       updateDashboardStats();
       saveState();
-      showToast('提问频次及历史记录已清零', 'success');
+      showToast('统计次数及历史记录已清空', 'success');
     });
 
     // ========================================================================
@@ -2385,14 +2377,22 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     // ========================================================================
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      
+      // 专属隐蔽彩蛋：Ctrl + Shift + S 显示作者 shen
+      if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
+        e.preventDefault();
+        showToast('Created & Designed with ♥ by shen · All Rights Reserved', 'info', 4000);
+        return;
+      }
+
       const code = e.keyCode || e.which;
 
-      // 翻页笔下翻页 / 空格 / Enter -> 开启全自动随机提问
+      // 翻页笔下翻页 / 空格 / Enter -> 开始随机选择
       if (code === 32 || code === 34 || code === 40 || code === 13) {
         e.preventDefault();
         startQuantumDraw();
       }
-      // 翻页笔上翻页 / 上箭头 -> 撤销上一次点名
+      // 翻页笔上翻页 / 上箭头 -> 撤销上一次选择
       if (code === 33 || code === 38) {
         e.preventDefault();
         undoLastPick();

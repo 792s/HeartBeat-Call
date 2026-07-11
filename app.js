@@ -1,10 +1,7 @@
 /**
  * ============================================================================
- * 智慧随机提问大师 Pro - 国际大厂炫技前端交互引擎 (app.js)
- * 1. 核心诉求：物理阻尼非线性减速，全自动真随机抽选自停
- * 2. 大屏布局：全班 74 人矩阵全显同屏，提问榜单与动态常驻面板渲染
- * 3. 硬件集成：支持 PPT 翻页笔 (下翻提问、上翻撤销、空格/Enter控制)
- * 4. 内置 Web Audio 电影级音效，完全零依赖、零外置音频
+ * 课堂互动空间 Pro - 前端交互引擎 (app.js)
+ * Designed & Created by shen
  * ============================================================================
  */
 
@@ -12,7 +9,7 @@
   'use strict';
 
   console.log(
-    '%c SYSTEM ARCHITECTURE %c Designed & Engineered by 792 ',
+    '%c CLASSROOM INTERACTION MATRIX %c Designed & Created by shen ',
     'background:#06b6d4;color:#fff;font-weight:bold;padding:3px 6px;border-radius:4px 0 0 4px;',
     'background:#0f172a;color:#38bdf8;font-weight:bold;padding:3px 8px;border-radius:0 4px 4px 0;'
   );
@@ -155,7 +152,7 @@
           if (data.className) {
             document.getElementById('current-class-name').textContent = data.className;
           }
-          document.getElementById('hero-name-text').textContent = '准备就绪 · 点击提问';
+          document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
           syncNoRepeatUI();
           syncLockStateUI();
           renderStudentMatrix();
@@ -188,7 +185,7 @@
     }));
     pickHistory = [];
     document.getElementById('current-class-name').textContent = window.defaultClassName || "AI 智能模拟演示班级 (60人)";
-    document.getElementById('hero-name-text').textContent = '准备就绪 · 点击提问';
+    document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
     renderStudentMatrix();
     updateDashboardStats();
     syncLockStateUI();
@@ -295,11 +292,11 @@
     const recent = pickHistory.slice(-15).reverse(); // 显示最近15次记录
 
     if (recent.length === 0) {
-      logContainer.innerHTML = `<div class="empty-state-text">等待提问开始...</div>`;
+      logContainer.innerHTML = `<div class="empty-state-text">等待互动开始...</div>`;
     } else {
       logContainer.innerHTML = recent.map((h, idx) => `
         <div class="log-row-item">
-          <span>#${pickHistory.length - idx} 提问中签: <strong class="log-student">${h.name}</strong></span>
+          <span>#${pickHistory.length - idx} 选中: <strong class="log-student">${h.name}</strong></span>
           <span class="log-time">${h.time}</span>
         </div>
       `).join('');
@@ -329,7 +326,7 @@
         if (s.pickCount === 0) eligibleIndices.push(idx);
       });
       if (eligibleIndices.length === 0) {
-        showToast('全班已完成一轮提问，提问池自动重置重开！', 'info');
+        showToast('所有人已完成一轮互动，已自动开始新一轮！', 'info');
         currentStudents.forEach(s => s.pickCount = 0);
         eligibleIndices = currentStudents.map((_, i) => i);
       }
@@ -344,7 +341,7 @@
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon spin-icon">
         <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
       </svg>
-      <span>量子提问抽取中...</span>
+      <span>正在随机选择中...</span>
     `;
 
     const pill = document.getElementById('stage-status-pill');
@@ -352,7 +349,7 @@
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon spin-icon" style="margin-right:4px;">
         <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
       </svg>
-      <span>全自动阻尼减速抽选...</span>
+      <span>正在随机选择...</span>
     `;
 
     const elDisplayBox = document.getElementById('name-display-box');
@@ -454,7 +451,7 @@
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--win-color)" stroke-width="2.5" class="btn-svg-icon" style="margin-right:4px;">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
-        <span>提问已锁定 · 累计中签 ${count} 次</span>
+        <span>已被选中 · 累计记录 ${count} 次</span>
       `;
     } else {
       elDisplayBox.innerHTML = `
@@ -466,7 +463,7 @@
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--win-color)" stroke-width="2.5" class="btn-svg-icon" style="margin-right:4px;">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
         </svg>
-        <span>研讨小组已锁定</span>
+        <span>已锁定小组</span>
       `;
     }
 
@@ -494,7 +491,7 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
         <polygon points="5 3 19 12 5 21 5 3"/>
       </svg>
-      <span>开启随机提问</span>
+      <span>开始选择</span>
     `;
     isSpinning = false;
   }
@@ -502,7 +499,7 @@
   // --- 一键撤销上次点名 ---
   function undoLastPick() {
     if (isSpinning || lastPickedNames.length === 0) {
-      showToast('⚠️ 当前无最近提问记录供撤销', 'warning');
+      showToast('⚠️ 当前无最近记录供撤销', 'warning');
       return;
     }
     lastPickedNames.forEach(name => {
@@ -517,7 +514,7 @@
     });
 
     const undoneNames = lastPickedNames.join('、');
-    showToast(`↩️ 已撤销对【${undoneNames}】的提问，数据已回滚`, 'success');
+    showToast(`↩️ 已撤销对【${undoneNames}】的记录，统计已回滚`, 'success');
     lastPickedNames = [];
     renderStudentMatrix();
     updateDashboardStats();
@@ -775,7 +772,7 @@
         document.querySelectorAll('[data-count]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         drawCount = parseInt(btn.dataset.count, 10) || 1;
-        showToast(`提问人数已设置为: ${drawCount}人模式`, 'info');
+        showToast(`选择人数已设置为: ${drawCount}人模式`, 'info');
       });
     });
 
@@ -795,7 +792,7 @@
       this.classList.add('active');
       document.getElementById('mode-norepeat').classList.remove('active');
       saveState();
-      showToast('提问模式: 允许重复抽选', 'info');
+      showToast('模式: 允许重复抽选', 'info');
     });
 
     document.getElementById('mode-norepeat').addEventListener('click', function () {
@@ -803,7 +800,7 @@
       this.classList.add('active');
       document.getElementById('mode-repeat').classList.remove('active');
       saveState();
-      showToast('提问模式: 不重复抽选直至全员轮空', 'info');
+      showToast('模式: 不重复直至全员轮空', 'info');
     });
 
     // 音效开关
@@ -819,7 +816,7 @@
           </svg>
         `;
         label.textContent = '声效开启';
-        showToast('提问音效已开启', 'info');
+        showToast('音效已开启', 'info');
       } else {
         icon.innerHTML = `
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -827,7 +824,7 @@
           </svg>
         `;
         label.textContent = '静音';
-        showToast('提问音效已静音', 'info');
+        showToast('音效已静音', 'info');
       }
     });
 
@@ -1072,7 +1069,7 @@
       const className = document.getElementById('new-class-name').value.trim() || '新授课班级';
       currentStudents = selectedItems.map(item => ({ name: item.name, pickCount: 0 }));
       document.getElementById('current-class-name').textContent = className;
-      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击提问';
+      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
       renderStudentMatrix();
       updateDashboardStats();
       syncLockStateUI();
@@ -1083,13 +1080,13 @@
 
     // 统计重置
     document.getElementById('btn-reset-pool').addEventListener('click', () => {
-      if (!confirm('确定要清空并重置当前班级的所有提问记录吗？')) return;
+      if (!confirm('确定要清空并重置当前的所有互动记录吗？')) return;
       currentStudents.forEach(s => s.pickCount = 0);
       pickHistory = [];
       renderStudentMatrix();
       updateDashboardStats();
       saveState();
-      showToast('提问频次及历史记录已清零', 'success');
+      showToast('统计次数及历史记录已清空', 'success');
     });
 
     // ========================================================================
@@ -1097,14 +1094,22 @@
     // ========================================================================
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      
+      // 专属隐蔽彩蛋：Ctrl + Shift + S 显示作者 shen
+      if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
+        e.preventDefault();
+        showToast('Created & Designed with ♥ by shen · All Rights Reserved', 'info', 4000);
+        return;
+      }
+
       const code = e.keyCode || e.which;
 
-      // 翻页笔下翻页 / 空格 / Enter -> 开启全自动随机提问
+      // 翻页笔下翻页 / 空格 / Enter -> 开始随机选择
       if (code === 32 || code === 34 || code === 40 || code === 13) {
         e.preventDefault();
         startQuantumDraw();
       }
-      // 翻页笔上翻页 / 上箭头 -> 撤销上一次点名
+      // 翻页笔上翻页 / 上箭头 -> 撤销上一次选择
       if (code === 33 || code === 38) {
         e.preventDefault();
         undoLastPick();
