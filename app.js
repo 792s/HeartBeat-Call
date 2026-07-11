@@ -9,9 +9,9 @@
   'use strict';
 
   console.log(
-    '%c CLASSROOM INTERACTION MATRIX %c Designed & Created by shen ',
-    'background:#06b6d4;color:#fff;font-weight:bold;padding:3px 6px;border-radius:4px 0 0 4px;',
-    'background:#0f172a;color:#38bdf8;font-weight:bold;padding:3px 8px;border-radius:0 4px 4px 0;'
+    '%c [System Boot] %c Kernel: Shen-Engine v2.6 | Audio: WebAudio | Render: GSAP Core ',
+    'background:#0f172a;color:#06b6d4;font-weight:bold;padding:3px 6px;border-radius:3px 0 0 3px;',
+    'background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:0 3px 3px 0;'
   );
 
   // --- 速度控制曲线配置 ---
@@ -888,6 +888,16 @@
 
       window.addEventListener('mouseup', () => {
         clearTimeout(stealthHoldTimer);
+      });
+    }
+
+    // 隐蔽彩蛋：连续3次点击状态小圆点或胶囊触发作者验证
+    const elStatusPill = document.getElementById('stage-status-pill');
+    if (elStatusPill) {
+      elStatusPill.addEventListener('click', (e) => {
+        if (e.detail === 3) {
+          showToast('Interactive Core Engine · Designed & Created by shen', 'info', 4000);
+        }
       });
     }
 
