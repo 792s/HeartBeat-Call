@@ -919,15 +919,15 @@ html, body {
   background: #ef4444;
 }
 
-/* 左下角低调专属作者署名 */
+/* 左下角极微小且低调的专属作者署名 */
 .author-signature-left {
   position: fixed;
-  bottom: 10px;
-  left: 16px;
-  font-size: 0.72rem;
+  bottom: 6px;
+  left: 12px;
+  font-size: 0.58rem;
   font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
-  color: rgba(255, 255, 255, 0.22);
-  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.16);
+  letter-spacing: 0.8px;
   user-select: none;
   pointer-events: auto;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -936,8 +936,8 @@ html, body {
 }
 
 .author-signature-left:hover {
-  color: rgba(6, 182, 212, 0.9);
-  text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+  color: rgba(6, 182, 212, 0.85);
+  text-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
   transform: translateY(-1px);
 }
 
@@ -1230,9 +1230,9 @@ html, body {
   <!-- 屏幕最右上角专属隐形感应空白盲区 (top:0, right:0，长宽95x75px，没有任何可见形态；双击或按压1.5秒解开) -->
   <div id="secret-unlock-zone" style="display:none; position:fixed; top:0; right:0; width:95px; height:75px; z-index:999999; cursor:default;"></div>
 
-  <!-- 左下角低调专属署名 -->
-  <div class="author-signature-left" title="Click for copyright details">
-    <span>DESIGNED BY SHEN</span>
+  <!-- 左下角微小专属署名 -->
+  <div class="author-signature-left">
+    <span>Crafted with AI by shen</span>
   </div>
 
   <script>

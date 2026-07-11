@@ -908,15 +908,15 @@ html, body {
   background: #ef4444;
 }
 
-/* 左下角低调专属作者署名 */
+/* 左下角极微小且低调的专属作者署名 */
 .author-signature-left {
   position: fixed;
-  bottom: 10px;
-  left: 16px;
-  font-size: 0.72rem;
+  bottom: 6px;
+  left: 12px;
+  font-size: 0.58rem;
   font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
-  color: rgba(255, 255, 255, 0.22);
-  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.16);
+  letter-spacing: 0.8px;
   user-select: none;
   pointer-events: auto;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -925,8 +925,8 @@ html, body {
 }
 
 .author-signature-left:hover {
-  color: rgba(6, 182, 212, 0.9);
-  text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+  color: rgba(6, 182, 212, 0.85);
+  text-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
   transform: translateY(-1px);
 }
 
