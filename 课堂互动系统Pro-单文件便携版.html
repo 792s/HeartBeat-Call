@@ -988,6 +988,15 @@ html, body {
           </span>
         </button>
 
+        <!-- 全屏演示切换 -->
+        <button class="btn btn-glass" id="btn-toggle-fullscreen" title="全屏沉浸演示 (F11)">
+          <span id="fullscreen-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+          </span>
+        </button>
+
         <!-- 互动参数配置 -->
         <button class="btn btn-glass" id="btn-open-settings" title="参数设置">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -1765,6 +1774,21 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 
     playWinSound();
     launchConfetti();
+
+    // 教室后排高可见度高光震动聚焦特效
+    const heroCard = document.getElementById('hero-card');
+    const heroText = document.getElementById('hero-name-text');
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo(heroCard, 
+        { boxShadow: '0 0 45px rgba(6, 182, 212, 0.95)', borderColor: 'rgba(6, 182, 212, 0.9)' }, 
+        { boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)', borderColor: 'rgba(255, 255, 255, 0.1)', duration: 1.8, ease: 'power2.out' }
+      );
+      gsap.fromTo(heroText, 
+        { scale: 1.15, textShadow: '0 0 25px rgba(6, 182, 212, 0.95)' }, 
+        { scale: 1, textShadow: '0 0 0px rgba(0,0,0,0)', duration: 0.8, ease: 'back.out(1.7)' }
+      );
+    }
+
     renderStudentMatrix();
     updateDashboardStats();
     saveState();
@@ -2111,6 +2135,20 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
         showToast('音效已静音', 'info');
       }
     });
+
+    // 全屏切换
+    const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(err => {
+            showToast('建议按 F11 开启全屏沉浸模式', 'info');
+          });
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+        }
+      });
+    }
 
     // 隐式防篡改锁定按钮
     const btnLock = document.getElementById('btn-lock-roster');

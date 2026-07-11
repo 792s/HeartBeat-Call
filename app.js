@@ -481,6 +481,21 @@
 
     playWinSound();
     launchConfetti();
+
+    // 教室后排高可见度高光震动聚焦特效
+    const heroCard = document.getElementById('hero-card');
+    const heroText = document.getElementById('hero-name-text');
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo(heroCard, 
+        { boxShadow: '0 0 45px rgba(6, 182, 212, 0.95)', borderColor: 'rgba(6, 182, 212, 0.9)' }, 
+        { boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)', borderColor: 'rgba(255, 255, 255, 0.1)', duration: 1.8, ease: 'power2.out' }
+      );
+      gsap.fromTo(heroText, 
+        { scale: 1.15, textShadow: '0 0 25px rgba(6, 182, 212, 0.95)' }, 
+        { scale: 1, textShadow: '0 0 0px rgba(0,0,0,0)', duration: 0.8, ease: 'back.out(1.7)' }
+      );
+    }
+
     renderStudentMatrix();
     updateDashboardStats();
     saveState();
@@ -827,6 +842,20 @@
         showToast('音效已静音', 'info');
       }
     });
+
+    // 全屏切换
+    const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(err => {
+            showToast('建议按 F11 开启全屏沉浸模式', 'info');
+          });
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+        }
+      });
+    }
 
     // 隐式防篡改锁定按钮
     const btnLock = document.getElementById('btn-lock-roster');
