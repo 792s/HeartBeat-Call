@@ -11,6 +11,12 @@
 (function () {
   'use strict';
 
+  console.log(
+    '%c SYSTEM ARCHITECTURE %c Designed & Engineered by 792 ',
+    'background:#06b6d4;color:#fff;font-weight:bold;padding:3px 6px;border-radius:4px 0 0 4px;',
+    'background:#0f172a;color:#38bdf8;font-weight:bold;padding:3px 8px;border-radius:0 4px 4px 0;'
+  );
+
   // --- 速度控制曲线配置 ---
   const SPEED_PRESETS = {
     slow:   { totalSteps: 32, baseInterval: 120, decelStep: 22 },
