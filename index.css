@@ -908,15 +908,15 @@ html, body {
   background: #ef4444;
 }
 
-/* 左下角极致微缩低调的专属作者署名 */
+/* 左下角黄金比例精致低调专属作者署名 */
 .author-signature-left {
   position: fixed;
-  bottom: 3px;
-  left: 6px;
-  font-size: 0.44rem;
+  bottom: 5px;
+  left: 10px;
+  font-size: 0.52rem;
   font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
-  color: rgba(255, 255, 255, 0.12);
-  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.18);
+  letter-spacing: 0.6px;
   user-select: none;
   pointer-events: auto;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
