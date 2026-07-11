@@ -908,15 +908,15 @@ html, body {
   background: #ef4444;
 }
 
-/* 隐蔽而极具高级质感的 792 知识产权水印署名 */
-.copyright-792 {
+/* 左下角低调专属作者署名 */
+.author-signature-left {
   position: fixed;
-  bottom: 8px;
-  right: 14px;
-  font-size: 0.65rem;
-  font-family: 'Consolas', 'Courier New', monospace;
-  color: rgba(255, 255, 255, 0.14);
-  letter-spacing: 1.5px;
+  bottom: 10px;
+  left: 16px;
+  font-size: 0.72rem;
+  font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+  color: rgba(255, 255, 255, 0.22);
+  letter-spacing: 1.2px;
   user-select: none;
   pointer-events: auto;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -924,9 +924,9 @@ html, body {
   cursor: default;
 }
 
-.copyright-792:hover {
-  color: rgba(6, 182, 212, 0.85);
-  text-shadow: 0 0 10px rgba(6, 182, 212, 0.45);
+.author-signature-left:hover {
+  color: rgba(6, 182, 212, 0.9);
+  text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
   transform: translateY(-1px);
 }
 
