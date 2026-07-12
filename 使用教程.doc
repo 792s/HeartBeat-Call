@@ -5,7 +5,7 @@ Content-Type: text/html; charset="utf-8"
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
   <meta charset="UTF-8">
-  <title>课堂互动系统 - 使用说明文档</title>
+  <title>课堂互动系统 - 极细化全彩指导说明书</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -19,209 +19,244 @@ Content-Type: text/html; charset="utf-8"
     body {
       font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
       color: #1e293b;
-      line-height: 1.6;
+      line-height: 1.75;
       background-color: #ffffff;
     }
-    .title-banner {
-      background-color: #0f172a;
-      padding: 24px;
-      border-radius: 8px;
+    .header-banner {
+      background: #0f172a;
+      padding: 28px;
+      border-radius: 10px;
       text-align: center;
       margin-bottom: 30px;
+      border-bottom: 4px solid #06b6d4;
     }
-    .title-banner h1 {
+    .header-banner h1 {
       color: #06b6d4;
-      font-size: 24px;
-      margin: 0 0 8px 0;
+      font-size: 26px;
+      margin: 0 0 10px 0;
       font-weight: bold;
     }
-    .title-banner p {
+    .header-banner p {
       color: #94a3b8;
       font-size: 14px;
       margin: 0;
     }
     .section-title {
-      font-size: 18px;
+      font-size: 19px;
       color: #0f172a;
-      border-left: 5px solid #06b6d4;
-      padding-left: 12px;
-      margin-top: 30px;
-      margin-bottom: 15px;
+      background-color: #f1f5f9;
+      border-left: 6px solid #06b6d4;
+      padding: 10px 15px;
+      margin-top: 28px;
+      margin-bottom: 16px;
       font-weight: bold;
+      border-radius: 0 6px 6px 0;
     }
     .step-card {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
     }
-    .step-number {
+    .step-header {
       font-weight: bold;
-      color: #06b6d4;
-      font-size: 15px;
-      margin-bottom: 8px;
+      color: #0284c7;
+      font-size: 16px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #e2e8f0;
+      padding-bottom: 6px;
     }
-    .step-text {
-      font-size: 14px;
+    .step-content {
+      font-size: 14.5px;
       color: #334155;
     }
-    .step-text ol {
-      margin: 0;
-      padding-left: 20px;
+    .step-content ol, .step-content ul {
+      margin: 8px 0;
+      padding-left: 24px;
     }
-    .step-text li {
+    .step-content li {
       margin-bottom: 8px;
+    }
+    .badge-blue {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13.5px;
+    }
+    .badge-green {
+      background-color: #dcfce7;
+      color: #15803d;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13.5px;
+    }
+    .badge-red {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13.5px;
     }
     .highlight-tip {
       background-color: #ecfdf5;
-      border-left: 4px solid #10b981;
-      padding: 12px;
-      margin-top: 12px;
-      border-radius: 0 6px 6px 0;
+      border: 1px solid #a7f3d0;
+      border-left: 5px solid #10b981;
+      padding: 12px 16px;
+      margin-top: 14px;
+      border-radius: 4px;
       color: #065f46;
-      font-size: 13px;
+      font-size: 13.5px;
     }
     .lock-tip {
       background-color: #fef2f2;
-      border-left: 4px solid #ef4444;
-      padding: 12px;
-      margin-top: 12px;
-      border-radius: 0 6px 6px 0;
-      color: #991b1b;
-      font-size: 13px;
-    }
-    .bold-keyword {
-      color: #0f172a;
-      font-weight: bold;
-      background-color: #e2e8f0;
-      padding: 2px 6px;
+      border: 1px solid #fecaca;
+      border-left: 5px solid #ef4444;
+      padding: 14px 16px;
+      margin-top: 14px;
       border-radius: 4px;
+      color: #991b1b;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <div style="max-width: 650px; margin: 0 auto; padding: 20px;">
+  <div style="max-width: 680px; margin: 0 auto; padding: 20px;">
     
-    <!-- 标题横幅 -->
-    <div class="title-banner">
-      <h1>课堂互动系统使用指南</h1>
-      <p>触屏交互专属设计 · 全方位功能精细解析说明书</p>
+    <!-- 头部横幅 -->
+    <div class="header-banner">
+      <h1>课堂互动提问系统 · 教师标准操作说明书</h1>
+      <p>完全适配触屏大屏 · 离线开箱即用 · 逐条操作分解说明</p>
     </div>
 
-    <!-- 第一部分 -->
-    <div class="section-title">一、 系统启动与全屏准备</div>
+    <!-- 模块一 -->
+    <div class="section-title">模块一、 打开系统与进入沉浸全屏</div>
     
     <div class="step-card">
-      <div class="step-number">步骤 1.1：离线启动网页</div>
-      <div class="step-text">
-        在大屏设备（如黑板触控大屏、多媒体电脑）上，找到文件夹中的 <span class="bold-keyword">Interactive-Classroom-Pro-Standalone.html</span> 文件。直接双击它即可打开。本系统采用完全离线设计，学校没有连接网络也能够完美打开和使用。
-      </div>
-    </div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 1.2：开启沉浸全屏模式</div>
-      <div class="step-text">
-        网页打开后，默认会有浏览器的边框和网址栏。请使用手指点击大屏右上角的 <span class="bold-keyword">【全屏】图标</span>（由四个朝外扩的箭头组成）。点击后，系统将自动隐藏所有的网址栏和边框，呈现如专业独立软件般的纯净教学背景。
-        <div class="highlight-tip">
-          提示：若大屏接有键盘，也可以直接按下键盘上的 <strong>F11 键</strong> 快速进入或退出全屏模式。
-        </div>
-      </div>
-    </div>
-
-    <!-- 第二部分 -->
-    <div class="section-title">二、 随机点名抽选操作</div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 2.1：一触开始滚动</div>
-      <div class="step-text">
-        当您在课上需要随机提问时，请用手指点击大屏正下方中央的蓝色 <span class="bold-keyword">【开始选择】</span> 按钮。系统会伴随极具科技感的闪烁音效，在中心区以跑马灯形式飞速交替滚动显示名单，大屏下方的名单格也会同步进行闪烁扫描。
-      </div>
-    </div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 2.2：再次点击定格</div>
-      <div class="step-text">
-        当您想决定人选时，用手指<strong>再次点击一下</strong>该按钮（此时按钮字样为“停止”）。名单滚动将平滑减速定格，并最终锁定选中同学的名字。中签瞬间，屏幕中心将燃起高可见度的高光特效，并伴随庆祝礼花与定格音效，确保全班所有位置的学生都能看清。
-      </div>
-    </div>
-
-    <!-- 第三部分 -->
-    <div class="section-title">三、 状态看板与数据统计</div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 3.1：名单色彩格（下方矩阵）</div>
-      <div class="step-text">
-        下方整齐排列的网格代表全班所有学生的名册：
+      <div class="step-header">步骤 1：启动单文件互动系统</div>
+      <div class="step-content">
         <ol>
-          <li><strong>亮白色名字</strong>：代表本节课该同学<strong>还没有被抽中过</strong>。</li>
-          <li><strong>暗色绿边名字</strong>：代表本节课该同学<strong>已经被抽中过</strong>。</li>
-          <li>名字右上角的<strong>黄色小数字</strong>：代表该同学今天累计被抽中的总次数。</li>
-        </ol>
-        <div class="highlight-tip">
-          公平机制：系统默认开启“去重防重复”算法。在全班所有人都被轮流点到一遍之前，已经被抽中的同学在下一轮滚动中将不会被重复抽中，保证点名绝对公平。
-        </div>
-      </div>
-    </div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 3.2：排行榜与日志流（右侧）</div>
-      <div class="step-text">
-        <ul>
-          <li><strong>活跃排行榜（右上）</strong>：系统会自动统计今天被点名次数最多的前 5 名同学，并以蓝色能量柱显示，方便老师了解学生的课上表现。</li>
-          <li><strong>动态流水日志（右下）</strong>：实时记录今天每一次抽选结果和精确的时间。</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- 第四部分 -->
-    <div class="section-title">四、 辅助教学快捷功能</div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 4.1：重置与静音</div>
-      <div class="step-text">
-        <ul>
-          <li><strong>一键清空重置</strong>：当开启新一堂课时，点击右侧的 <span class="bold-keyword">【重置统计】</span> 按钮，系统会清零所有点名次数，让名单矩阵恢复亮白，重新开始计数。</li>
-          <li><strong>声音静音切换</strong>：若课上需要安静环境，点击右上角的 <span class="bold-keyword">【喇叭/音效】</span> 按钮，可以随时一键关闭或开启所有点名音效。</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="step-card">
-      <div class="step-number">步骤 4.2：导入和编辑自定义名单</div>
-      <div class="step-text">
-        <ol>
-          <li>点击大屏左上角的 <span class="bold-keyword">【班级名称】</span>（或右上角的“导入名单”按钮）。</li>
-          <li>在弹出的窗口中，将您的学生名单（可以用 Excel 表格一整列复制，或每行写一个姓名）直接粘贴进文本框。</li>
-          <li>输入新的班级名称（如“初一三班”），点击 <span class="bold-keyword">【导入勾选同学并生效】</span>。系统会自动过滤空格与数字，并把名单永久保存在这台电脑上。</li>
+          <li>在大屏电脑桌面上找到 <span class="badge-blue">Interactive-Classroom-Pro-Standalone.html</span> 文件。</li>
+          <li>用手指直接双击（或鼠标左键双击）打开该网页。</li>
+          <li>本程序采用**全内联离线技术**封装，无论是教室无网、网络波动还是局域网隔离，均能立刻顺利打开，不需要安装任何额外的插件。</li>
         </ol>
       </div>
     </div>
 
-    <!-- 第五部分 -->
-    <div class="section-title">五、 隐形锁定防护模式</div>
+    <div class="step-card">
+      <div class="step-header">步骤 2：切换沉浸式全屏视图</div>
+      <div class="step-content">
+        <ol>
+          <li>打开后，页面右上角工具栏中有一个 <span class="badge-blue">【向外扩散的四个箭头图标】</span>（全屏按钮）。</li>
+          <li>点击该图标，浏览器会自动隐去顶部的网址栏、标签页栏以及底部任务栏，整个屏幕全部转换为深色护眼背景的大屏互动界面。</li>
+        </ol>
+        <div class="highlight-tip">
+          <strong>快捷提示：</strong>如果在接有键盘的授课电脑上，直接敲击键盘的最上一排 <strong>F11 键</strong>，同样能够实现瞬间全屏与退出全屏。
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块二 -->
+    <div class="section-title">模块二、 课堂随机提问操作指南</div>
 
     <div class="step-card">
-      <div class="step-number">步骤 5.1：开启锁定状态</div>
-      <div class="step-text">
-        为防止他人误触大屏幕导致数据被篡改，请点击大屏右上角的 <span class="bold-keyword">【锁定名单】</span> 锁头按钮。锁定后，系统会自动隐去重置、导入、设置等按钮，点按大屏将仅保留核心的【点名选择】功能。
+      <div class="step-header">步骤 3：一键触控启动提问抽选</div>
+      <div class="step-content">
+        <ol>
+          <li>当教学进行到提问环节时，用手指点击屏幕正下方正中间的蓝色 <span class="badge-blue">【开始选择】</span> 大按钮。</li>
+          <li>系统将即时播放具有科技动感的跑马灯音效，大屏中心区域会极速滚动全班每一位同学的名字。</li>
+          <li>大屏下方的所有学生名字卡片也会同步点亮扫描，形成生动的课堂互动氛围。</li>
+        </ol>
       </div>
     </div>
 
     <div class="step-card">
-      <div class="step-number">步骤 5.2：隐形解锁暗号</div>
-      <div class="step-text">
-        当老师需要进行解锁以修改名单或重置时：
-        <br>
-        用手指对着屏幕的 <strong>【最左下角】（即带有极小“Crafted with AI by shen”字符的位置）</strong> 区域，快速<strong>连续双击两下</strong>（或按住该位置不松手 1.5 秒），系统即会自动恢复功能按钮。
+      <div class="step-header">步骤 4：定格选中与中签高光展示</div>
+      <div class="step-content">
+        <ol>
+          <li>老师在任意时刻用手指<strong>再次点击同一按钮</strong>（此状态下按钮文本变为“停止”）。</li>
+          <li>名字滚动将进入平滑减速缓冲，最终定格选中一位同学的名字。</li>
+          <li>屏幕中央立即燃起大号高亮边框和庆祝礼花动画，并播放定格欢呼音效，确保坐在教室最后一排的学生也能清晰辨识。</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 模块三 -->
+    <div class="section-title">模块三、 名单卡片状态与公平策略</div>
+
+    <div class="step-card">
+      <div class="step-header">步骤 5：如何看懂名单卡片的颜色含义</div>
+      <div class="step-content">
+        大屏下方的整齐网格对应班级全体同学名单，系统自动以醒目的颜色区分点名状态：
+        <ul>
+          <li><span class="badge-blue">高亮纯白卡片</span>：代表这堂课<strong>还未被抽中过</strong>的同学。</li>
+          <li><span class="badge-green">暗色绿色边框卡片</span>：代表这堂课<strong>已经被点过名</strong>的同学。</li>
+          <li>卡片右上角黄色数字：标明该学生当天被抽中提问的总次数。</li>
+        </ul>
+        <div class="highlight-tip">
+          <strong>智能去重机制：</strong>系统自带公平去重规则——在一整轮全班所有人都被抽过一次之前，已经变成绿边暗色的同学就不会再被二次抽到；直到所有人全轮过一遍，系统才会自动重置下一轮。
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块四 -->
+    <div class="section-title">模块四、 辅助设置与导入新名单</div>
+
+    <div class="step-card">
+      <div class="step-header">步骤 6：音效开关与一键重置</div>
+      <div class="step-content">
+        <ul>
+          <li><strong>静音模式：</strong>点击右上角工具栏的 <span class="badge-blue">【喇叭图标】</span>，可随时静音或恢复课上点名音效。</li>
+          <li><strong>一键清空：</strong>换新班级上课或开始新一课时，点击右侧的 <span class="badge-blue">【重置统计】</span> 按钮，所有人的被抽次数瞬间清零，全体卡片自动变回纯白初始状态。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">步骤 7：导入自定义班级名单</div>
+      <div class="step-content">
+        <ol>
+          <li>点击大屏左上角的 <span class="badge-blue">【班级名称胶囊框】</span>（例如显示“默认示范班级”的位置）。</li>
+          <li>在弹出的对话框中，可输入新的班级名字（例如：高二五班）。</li>
+          <li>把学生姓名从 Excel 一整列复制过来，粘贴到文本区域（一行一个名字）。</li>
+          <li>点击 <span class="badge-green">【✨ 导入勾选同学并生效】</span>。系统会自动去除多余的空格与编号，并持久化保存在当前设备，下回上课自动载入。</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 模块五 -->
+    <div class="section-title">模块五、 隐蔽专属声明与防误触解锁精准定位</div>
+
+    <div class="step-card">
+      <div class="step-header">步骤 8：开启触屏防误触锁定</div>
+      <div class="step-content">
+        课间休息时为确保大屏数据不被意外误踩或误删，可点击右上角工具栏的 <span class="badge-red">【锁定名单】</span> 锁头按钮。
+        锁定后，界面会自动藏起“重置”、“导入”、“设置”等管理按钮，仅留存核心抽选功能。
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">步骤 9：专属底部排布与极细化解锁方法（重点）</div>
+      <div class="step-content">
+        为保持大屏视觉纯净与精细操作布局，系统底部的功能分区如下：
+        <ul>
+          <li><span class="badge-blue">右下角专属隐蔽标识</span>：在大屏页面的<strong>最右下角</strong>，以微弱精致的低调字符呈现作者署名 <code>Crafted with AI by shen</code>。</li>
+          <li><span class="badge-red">左下角隐形安全解锁触控区</span>：大屏页面的<strong>最左下角空旷区域</strong>为专门设置的【隐形防误触解锁感应区】。</li>
+        </ul>
         <div class="lock-tip">
-          说明：解锁区特意设计在屏幕最左下角角落，高度适宜，方便老师站在挂在高处的黑板前伸手触控。
+          <strong>解锁详细操作规范：</strong><br>
+          当处于锁定状态且老师需要调整配置时，请将手指移至屏幕的<strong>最左下角边缘位置</strong>，用手指快速连续<strong>双击两下</strong>（或长按按住该位置 1.5 秒不放），系统验证无误后即会自动解除锁定并显现所有管理工具！
         </div>
       </div>
     </div>
 
-    <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #94a3b8;">
-      Designed & Created by shen
+    <div style="text-align: center; margin-top: 35px; font-size: 13px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 16px;">
+      Crafted with AI by shen
     </div>
 
   </div>
