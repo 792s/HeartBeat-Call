@@ -1236,8 +1236,8 @@ html, body {
     </div>
   </div>
 
-  <!-- 屏幕最右上角专属隐形感应空白盲区 (top:0, right:0，长宽95x75px，没有任何可见形态；双击或按压1.5秒解开) -->
-  <div id="secret-unlock-zone" style="display:none; position:fixed; top:0; right:0; width:95px; height:75px; z-index:999999; cursor:default;"></div>
+  <!-- 屏幕最左下角专属隐形感应空白盲区 (bottom:0, left:0，长宽120x80px，没有任何可见形态；触屏双击或长按1.5秒解开) -->
+  <div id="secret-unlock-zone" style="display:none; position:fixed; bottom:0; left:0; width:120px; height:80px; z-index:999999; cursor:default;"></div>
 
   <!-- 左下角微小专属署名 -->
   <div class="author-signature-left">
@@ -2167,9 +2167,9 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     });
 
     // ============================================================================
-    // 屏幕最右上角隐形盲区解锁系统 (#secret-unlock-zone，位于 top:0, right:0)
-    // 完全没有任何小盾牌或可见按钮，绝对干净透明
-    // 老师专属解法：手指或鼠标对着【大屏幕最右上角的空白区域】快速双击两下 或 按住 1.5 秒
+    // 屏幕最左下角隐形盲区解锁系统 (#secret-unlock-zone，位于 bottom:0, left:0)
+    // 完全没有任何小盾牌或可见按钮，绝对干净透明，符合教室大屏人手可触摸高度
+    // 老师专属解法：手指或鼠标对着【大屏幕最左下角的角落处】快速双击两下 或 按住 1.5 秒
     // ============================================================================
     const secretZone = document.getElementById('secret-unlock-zone');
     let stealthHoldTimer = null;
