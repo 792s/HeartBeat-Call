@@ -873,11 +873,6 @@
       tryOpenImportModal();
     });
 
-    // ============================================================================
-    // 屏幕最左下角隐形盲区解锁系统 (#secret-unlock-zone，位于 bottom:0, left:0)
-    // 完全没有任何小盾牌或可见按钮，绝对干净透明，符合教室大屏人手可触摸高度
-    // 老师专属解法：手指或鼠标对着【大屏幕最左下角的角落处】快速双击两下 或 按住 1.5 秒
-    // ============================================================================
     const secretZone = document.getElementById('secret-unlock-zone');
     let stealthHoldTimer = null;
 
@@ -920,7 +915,6 @@
       });
     }
 
-    // 隐蔽彩蛋：连续3次点击状态小圆点或胶囊触发作者验证
     const elStatusPill = document.getElementById('stage-status-pill');
     if (elStatusPill) {
       elStatusPill.addEventListener('click', (e) => {

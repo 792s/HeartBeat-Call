@@ -1,9 +1,3 @@
-/**
- * ============================================================================
- * 智慧随机提问大师 Pro - AI虚拟模拟演示班级名册 (仅作系统演示用，不含真实隐私信息)
- * ============================================================================
- */
-
 window.defaultClass15Students = [
   {id:"1001", name:"陈星河"}, {id:"1002", name:"洛凝诗"},
   {id:"1003", name:"顾清扬"}, {id:"1004", name:"苏沐白"},
@@ -38,4 +32,4 @@ window.defaultClass15Students = [
 ];
 
 window.studentList = window.defaultClass15Students.map(s => s.name);
-window.defaultClassName = "AI 智能模拟演示班级 (60人)";
+window.defaultClassName = "示范演示班级 (60人)";

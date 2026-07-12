@@ -8,7 +8,6 @@
   <meta name="copyright" content="Designed & Created by shen">
   <title>&#8203;</title>
   <style>
-/* --- Embedded index.css --- */
 /* ==========================================================================
    课堂互动空间 Pro - HUD 互动视觉系统 (index.css)
    Designed & Created by shen
@@ -943,14 +942,14 @@ html, body {
 
 
 </style>
-  <!-- 引入 GSAP 3 高阶动画引擎 -->
+  
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <!-- 引入 SheetJS 实现表格名单解析 -->
+  
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
-<!-- Copyright (c) 792. All rights reserved. -->
+
 <body>
-  <!-- 赛博全息背景 -->
+  
   <div class="cyber-background">
     <div class="ambient-light-1"></div>
     <div class="ambient-light-2"></div>
@@ -958,15 +957,15 @@ html, body {
   <div class="cyber-grid"></div>
   <div class="scan-line"></div>
 
-  <!-- 庆祝礼花与能量粒子画布 -->
+  
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- 吐司通知条 -->
+  
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- 核心主应用容器 -->
+  
   <main class="app-container">
-    <!-- 顶部极简导航栏 -->
+    
     <header class="header-bar">
       <div class="brand-section" id="btn-switch-class" title="点击导入或管理名单">
         <div class="brand-badge">
@@ -977,9 +976,9 @@ html, body {
         <span id="current-class-name" style="font-weight:800; font-size:1rem; color:#fff; letter-spacing:0.5px;">未导入名单</span>
       </div>
 
-      <!-- 顶部操作区 -->
+      
       <div class="top-actions">
-        <!-- 音效开关 -->
+        
         <button class="btn btn-glass" id="btn-toggle-audio" title="开启/关闭音效">
           <span id="audio-icon">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -988,7 +987,7 @@ html, body {
           </span>
         </button>
 
-        <!-- 全屏演示切换 -->
+        
         <button class="btn btn-glass" id="btn-toggle-fullscreen" title="全屏沉浸演示 (F11)">
           <span id="fullscreen-icon">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -997,7 +996,7 @@ html, body {
           </span>
         </button>
 
-        <!-- 互动参数配置 -->
+        
         <button class="btn btn-glass" id="btn-open-settings" title="参数设置">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
@@ -1005,7 +1004,7 @@ html, body {
           </svg>
         </button>
 
-        <!-- 隐形授课名单锁定保护 -->
+        
         <button class="btn btn-glass" id="btn-lock-roster">
           <span id="lock-icon">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -1015,7 +1014,7 @@ html, body {
           <span id="lock-text">锁定名单</span>
         </button>
 
-        <!-- 一键导入名单 -->
+        
         <button class="btn btn-primary" id="btn-open-import" title="导入名单">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
@@ -1025,9 +1024,9 @@ html, body {
       </div>
     </header>
 
-    <!-- 仪表盘上方区 (提问展示与排行榜) -->
+    
     <section class="main-dashboard-grid">
-      <!-- 核心互动展示横幅 -->
+      
       <div class="hero-stage-card" id="hero-card">
         <div class="stage-card-inner">
           <div class="status-pill" id="stage-status-pill">
@@ -1041,9 +1040,9 @@ html, body {
         </div>
       </div>
 
-      <!-- 右侧常驻榜单面板 -->
+      
       <aside class="sidebar-panel-group">
-        <!-- 热度排行榜 -->
+        
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--accent-primary);">
@@ -1056,7 +1055,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 实时动态 -->
+        
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-primary);">
@@ -1071,7 +1070,7 @@ html, body {
       </aside>
     </section>
 
-    <!-- 下方全班名单全显矩阵 -->
+    
     <section class="roster-matrix-container">
       <div class="roster-header">
         <h3>
@@ -1089,13 +1088,13 @@ html, body {
         </button>
       </div>
       <div class="student-matrix" id="student-matrix">
-        <!-- JS 自动渲染或空状态占位符 -->
+        
       </div>
     </section>
 
-    <!-- 底部极简控制台 -->
+    
     <footer class="bottom-control-deck">
-      <!-- 左侧：参与进度条 -->
+      
       <div class="minimal-stats-left">
         <span style="font-size:0.8rem; color:var(--text-secondary);">参与进度: <strong id="stat-unique-picks" style="color:var(--accent-primary);">0</strong> / <span id="grid-student-count">0</span></span>
         <div class="progress-bar-track">
@@ -1103,7 +1102,7 @@ html, body {
         </div>
       </div>
 
-      <!-- 中间：核心全自动选择大按钮 -->
+      
       <div class="action-center">
         <button class="btn-quantum-draw" id="btn-start-draw">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
@@ -1113,16 +1112,14 @@ html, body {
         </button>
       </div>
 
-      <!-- 右侧：简洁数据统计总计 -->
+      
       <div class="minimal-stats-right">
         <span style="font-size:0.8rem; color:var(--text-secondary);">总计记录 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 次</span>
       </div>
     </footer>
   </main>
 
-  <!-- ======================================================================
-       模态框 1：参数设置中心
-       ====================================================================== -->
+  
   <div class="modal-backdrop" id="modal-settings">
     <div class="modal-card" style="max-width: 480px;">
       <div class="modal-header">
@@ -1130,7 +1127,7 @@ html, body {
         <button class="close-btn" data-close="modal-settings">×</button>
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:20px; padding:24px 30px;">
-        <!-- 1. 人数模式 -->
+        
         <div style="display:flex; flex-direction:column; gap:8px;">
           <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">一次选择人数</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
@@ -1140,7 +1137,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 2. 速度控制 -->
+        
         <div style="display:flex; flex-direction:column; gap:8px;">
           <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">滚动选择速度</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
@@ -1150,7 +1147,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 3. 重复模式控制 -->
+        
         <div style="display:flex; flex-direction:column; gap:8px;">
           <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">去重机制</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
@@ -1159,7 +1156,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 4. 统计之星展示 -->
+        
         <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
           <span style="color:var(--text-secondary);">活跃之星:</span>
           <span id="stat-max-student" style="color:var(--win-color); font-weight:700;">-</span>
@@ -1169,9 +1166,7 @@ html, body {
     </div>
   </div>
 
-  <!-- ======================================================================
-       模态框 2：一键导入名单控制中心 (删除了高一15班一键重置 tab 按钮)
-       ====================================================================== -->
+  
   <div class="modal-backdrop" id="modal-import">
     <div class="modal-card">
       <div class="modal-header">
@@ -1184,7 +1179,7 @@ html, body {
           <button class="btn btn-glass" data-import-tab="paste">📋 智能文本粘贴导入</button>
         </div>
 
-        <!-- 拖放文件 -->
+        
         <div id="import-panel-file">
           <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.txt" style="display:none;">
           <div style="border:2px dashed var(--accent-primary); background:rgba(6,182,212,0.05); padding:40px; border-radius:var(--radius-lg); text-align:center; cursor:pointer;" id="dropzone-area">
@@ -1201,7 +1196,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 粘贴文本 -->
+        
         <div id="import-panel-paste" class="hidden">
           <textarea id="paste-textarea" style="width:100%; height:160px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:16px; color:#fff; outline:none; font-size:1rem;" placeholder="支持直接粘贴微信/Word等格式，例如：&#10;1. 张三&#10;2. 李四&#10;3. 王五"></textarea>
           <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:14px;">
@@ -1212,7 +1207,7 @@ html, body {
           </div>
         </div>
 
-        <!-- 预览结果与自定义挑选 -->
+        
         <div id="import-preview-box" style="display:none; margin-top:20px; background:rgba(255,255,255,0.04); padding:16px; border-radius:14px; border:1px solid rgba(255,255,255,0.1);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
             <span style="font-weight:700; color:#fff; font-size:0.95rem;">
@@ -1236,22 +1231,12 @@ html, body {
     </div>
   </div>
 
-  <!-- 屏幕最左下角专属隐形感应空白盲区 (bottom:0, left:0，长宽120x80px，没有任何可见形态；触屏双击或长按1.5秒解开) -->
   <div id="secret-unlock-zone" style="display:none; position:fixed; bottom:0; left:0; width:120px; height:80px; z-index:999999; cursor:default;"></div>
-
-  <!-- 左下角微小专属署名 -->
   <div class="author-signature-left">
     <span>Crafted with AI by shen</span>
   </div>
 
   <script>
-
-// --- Embedded students.js ---
-/**
- * ============================================================================
- * 智慧随机提问大师 Pro - AI虚拟模拟演示班级名册 (仅作系统演示用，不含真实隐私信息)
- * ============================================================================
- */
 
 window.defaultClass15Students = [
   {id:"1001", name:"陈星河"}, {id:"1002", name:"洛凝诗"},
@@ -1287,16 +1272,9 @@ window.defaultClass15Students = [
 ];
 
 window.studentList = window.defaultClass15Students.map(s => s.name);
-window.defaultClassName = "AI 智能模拟演示班级 (60人)";
+window.defaultClassName = "示范演示班级 (60人)";
 
 
-// --- Embedded app.js ---
-/**
- * ============================================================================
- * 课堂互动空间 Pro - 前端交互引擎 (app.js)
- * Designed & Created by shen
- * ============================================================================
- */
 
 (function () {
   'use strict';
@@ -1307,7 +1285,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     'background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:0 3px 3px 0;'
   );
 
-  // --- 速度控制曲线配置 ---
   const SPEED_PRESETS = {
     slow:   { totalSteps: 32, baseInterval: 120, decelStep: 22 },
     normal: { totalSteps: 26, baseInterval: 75,  decelStep: 18 },
@@ -1326,7 +1303,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 
   let audioCtx = null;
 
-  // --- Web Audio 声音合成器 ---
   function initAudio() {
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1377,7 +1353,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     } catch (e) {}
   }
 
-  // --- 吐司系统 ---
   function showToast(message, type = 'info', duration = 3000) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -1392,7 +1367,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     }, duration);
   }
 
-  // --- 本地持久化 ---
   const STORAGE_KEY = 'CLASS_RANDOM_PICKER_DASHBOARD_V2';
 
   function saveState() {
@@ -1455,7 +1429,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       }
     } catch (e) {}
 
-    // 初次进入：名单置空，提示导入名单
     initEmptyState();
   }
 
@@ -1518,7 +1491,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
           <span>暂无学生名单，点击此处或顶部一键导入</span>
         </div>
       `;
-      // 绑定点击事件触发导入
+
       document.getElementById('btn-trigger-import-empty').addEventListener('click', () => {
         tryOpenImportModal();
       });
@@ -1536,7 +1509,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     }).join('');
   }
 
-  // --- 看板与排行常驻数据动态刷新 ---
   function updateDashboardStats() {
     const totalPicks = currentStudents.reduce((sum, s) => sum + (s.pickCount || 0), 0);
     const uniquePicked = currentStudents.filter(s => s.pickCount > 0).length;
@@ -1551,7 +1523,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       elBar.style.width = coverage + '%';
     }
 
-    // 统计提问之王
     let maxS = null;
     currentStudents.forEach(s => {
       if (s.pickCount > 0) {
@@ -1560,7 +1531,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     });
     document.getElementById('stat-max-student').textContent = maxS ? `${maxS.name} (${maxS.pickCount}次)` : '-';
 
-    // 渲染 Top 5 排行榜常驻卡片
     const sorted = currentStudents.slice().sort((a, b) => (b.pickCount || 0) - (a.pickCount || 0)).slice(0, 5);
     const topContainer = document.getElementById('top-list-container');
     const maxCount = sorted[0] && sorted[0].pickCount > 0 ? sorted[0].pickCount : 1;
@@ -1580,7 +1550,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       `).join('');
     }
 
-    // 渲染提问日志常驻栏
     const logContainer = document.getElementById('history-log-container');
     const recent = pickHistory.slice(-15).reverse(); // 显示最近15次记录
 
@@ -1600,9 +1569,8 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     }
   }
 
-  // ============================================================================
-  // 核心全自动物理减速提问算法 ("我就想要随机的，而不是暂停的")
-  // ============================================================================
+
+
   function startQuantumDraw() {
     if (isSpinning) return;
     if (currentStudents.length === 0) {
@@ -1612,7 +1580,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     }
     initAudio();
 
-    // 抽取池构建
     let eligibleIndices = [];
     if (noRepeat) {
       currentStudents.forEach((s, idx) => {
@@ -1647,7 +1614,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 
     const elDisplayBox = document.getElementById('name-display-box');
 
-    // 提前在后台算出本次中签结果
     const winners = [];
     const poolCopy = eligibleIndices.slice();
     for (let i = 0; i < drawCount && poolCopy.length > 0; i++) {
@@ -1660,14 +1626,12 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     let elapsed = 0;
     let lastTick = 0;
 
-    // 清空上次扫描高亮
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
 
     function drawTick() {
       elapsed += 16;
       let interval = config.baseInterval;
 
-      // 物理非线性指数阻尼减速
       if (step >= config.decelStep) {
         const decelRatio = (step - config.decelStep) / (config.totalSteps - config.decelStep);
         interval = config.baseInterval + decelRatio * decelRatio * 350;
@@ -1676,7 +1640,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       if (elapsed - lastTick >= interval) {
         lastTick = elapsed;
 
-        // 随机切换显示人名
         let scanIdx;
         if (step >= config.totalSteps - 3 && winners.length === 1) {
           scanIdx = (winners[0] + (config.totalSteps - step)) % currentStudents.length;
@@ -1687,7 +1650,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
         if (drawCount === 1) {
           elDisplayBox.innerHTML = `<div class="hero-name-text spinning" id="hero-name-text">${currentStudents[scanIdx].name}</div>`;
         } else {
-          // 多选跳动
+
           const temps = [];
           for (let k = 0; k < drawCount; k++) {
             temps.push(currentStudents[eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)]].name);
@@ -1701,7 +1664,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 
         playTick();
 
-        // 矩阵高亮激光雷达跟踪
         document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
         const cell = document.getElementById(`matrix-cell-${scanIdx}`);
         if (cell) {
@@ -1721,7 +1683,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     requestAnimationFrame(drawTick);
   }
 
-  // --- 自动定格与巅峰庆祝动效 ---
   function finishQuantumDraw(winnerIndices) {
     const elDisplayBox = document.getElementById('name-display-box');
     const pill = document.getElementById('stage-status-pill');
@@ -1760,7 +1721,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       `;
     }
 
-    // 矩阵高光格定格
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
     winnerIndices.forEach(idx => {
       const cell = document.getElementById(`matrix-cell-${idx}`);
@@ -1775,7 +1735,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     playWinSound();
     launchConfetti();
 
-    // 教室后排高可见度高光震动聚焦特效
     const heroCard = document.getElementById('hero-card');
     const heroText = document.getElementById('hero-name-text');
     if (typeof gsap !== 'undefined') {
@@ -1804,7 +1763,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     isSpinning = false;
   }
 
-  // --- 一键撤销上次点名 ---
   function undoLastPick() {
     if (isSpinning || lastPickedNames.length === 0) {
       showToast('⚠️ 当前无最近记录供撤销', 'warning');
@@ -1813,8 +1771,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     lastPickedNames.forEach(name => {
       const s = currentStudents.find(item => item.name === name);
       if (s && s.pickCount > 0) s.pickCount--;
-      
-      // 在历史记录中剔除对应的这一笔
+
       const hIdx = pickHistory.map(h => h.name).lastIndexOf(name);
       if (hIdx !== -1) {
         pickHistory.splice(hIdx, 1);
@@ -1829,7 +1786,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     saveState();
   }
 
-  // --- 礼花粒子效果 ---
   function launchConfetti() {
     const canvas = document.getElementById('confetti-canvas');
     const ctx = canvas.getContext('2d');
@@ -1881,7 +1837,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     animate();
   }
 
-  // --- 一键导入数据读取与正则智能清洗 ---
   function handleFileImport(file) {
     if (!file) return;
     const name = file.name;
@@ -1918,15 +1873,14 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     }
   }
 
-  // 借鉴开源表格识别标准：深度清洗单元格（去除中间空格、序号前缀、备注后缀）
   function normalizeCellToName(cell) {
     if (cell === null || cell === undefined) return '';
     let s = String(cell).trim();
-    // 1. 去除全半角空格及不可见字符 ("张  三" -> "张三")
+
     s = s.replace(/[\s\u3000\u00A0]+/g, '');
-    // 2. 去除开头的数字编号及分隔符 ("1.张三", "01张三", "1、张三", "(1)张三" -> "张三")
+
     s = s.replace(/^[\d\+\-\.\、\)\）\]\】\:\：\_]+/, '');
-    // 3. 去除尾部的括号备注 ("张三(组长)" -> "张三")
+
     s = s.replace(/[\(\（\[\【].*?[\)\）\]\】]$/, '');
     return s.trim();
   }
@@ -2038,7 +1992,7 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       showToast('未识别到有效学生姓名', 'warning');
       return;
     }
-    // 去重保存为带有选中状态的列表
+
     const seen = new Set();
     previewList = [];
     names.forEach(n => {
@@ -2068,13 +2022,11 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
     `).join('');
   }
 
-  // --- 事件监听注册与硬件控制映射 ---
   function bindEvents() {
-    // 提问触发
+
     document.getElementById('btn-start-draw').addEventListener('click', startQuantumDraw);
     document.getElementById('hero-card').addEventListener('click', startQuantumDraw);
 
-    // 提问人数
     document.querySelectorAll('[data-count]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-count]').forEach(b => b.classList.remove('active'));
@@ -2084,7 +2036,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     });
 
-    // 速度参数
     document.querySelectorAll('[data-speed]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active'));
@@ -2094,7 +2045,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     });
 
-    // 重复开关
     document.getElementById('mode-repeat').addEventListener('click', function () {
       noRepeat = false;
       this.classList.add('active');
@@ -2111,7 +2061,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       showToast('模式: 不重复直至全员轮空', 'info');
     });
 
-    // 音效开关
     document.getElementById('btn-toggle-audio').addEventListener('click', () => {
       audioEnabled = !audioEnabled;
       const icon = document.getElementById('audio-icon');
@@ -2136,7 +2085,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       }
     });
 
-    // 全屏切换
     const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
     if (btnFullscreen) {
       btnFullscreen.addEventListener('click', () => {
@@ -2150,7 +2098,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     }
 
-    // 隐式防篡改锁定按钮
     const btnLock = document.getElementById('btn-lock-roster');
     if (btnLock) {
       btnLock.addEventListener('click', () => {
@@ -2161,16 +2108,10 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     }
 
-    // 一键导入弹出 (走防锁判断)
     document.getElementById('btn-open-import').addEventListener('click', () => {
       tryOpenImportModal();
     });
 
-    // ============================================================================
-    // 屏幕最左下角隐形盲区解锁系统 (#secret-unlock-zone，位于 bottom:0, left:0)
-    // 完全没有任何小盾牌或可见按钮，绝对干净透明，符合教室大屏人手可触摸高度
-    // 老师专属解法：手指或鼠标对着【大屏幕最左下角的角落处】快速双击两下 或 按住 1.5 秒
-    // ============================================================================
     const secretZone = document.getElementById('secret-unlock-zone');
     let stealthHoldTimer = null;
 
@@ -2213,7 +2154,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     }
 
-    // 隐蔽彩蛋：连续3次点击状态小圆点或胶囊触发作者验证
     const elStatusPill = document.getElementById('stage-status-pill');
     if (elStatusPill) {
       elStatusPill.addEventListener('click', (e) => {
@@ -2223,7 +2163,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     }
 
-    // 左上角徽标：锁定时无响应，非锁定时打开导入面板
     const elSwitchClass = document.getElementById('btn-switch-class');
     elSwitchClass.addEventListener('click', (e) => {
       if (isRosterLocked) {
@@ -2234,7 +2173,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       tryOpenImportModal();
     });
 
-    // 备用键盘热键 Ctrl+L 或 F2 隐形加锁 / 解锁 (无说明文字)
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey && (e.key === 'l' || e.key === 'L')) || e.key === 'F2') {
         e.preventDefault();
@@ -2259,7 +2197,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     });
 
-    // 点击模态框背景空白区域自动关闭
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
@@ -2268,14 +2205,12 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     });
 
-    // 支持 ESC 快捷键关闭弹窗
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
       }
     });
 
-    // 页签切换
     document.querySelectorAll('[data-import-tab]').forEach(tab => {
       tab.addEventListener('click', () => {
         const mode = tab.dataset.importTab;
@@ -2284,7 +2219,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     });
 
-    // 快捷加载内置示例名单进行测试
     const btnLoadSample = document.getElementById('btn-load-sample-quick');
     if (btnLoadSample) {
       btnLoadSample.addEventListener('click', (e) => {
@@ -2307,7 +2241,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     }
 
-    // 拖拽与文件载入
     const dropzone = document.getElementById('dropzone-area');
     const fileInput = document.getElementById('file-input');
     dropzone.addEventListener('click', () => fileInput.click());
@@ -2315,13 +2248,11 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       if (e.target.files[0]) handleFileImport(e.target.files[0]);
     });
 
-    // 粘贴正则解析
     document.getElementById('btn-parse-paste').addEventListener('click', () => {
       const parsed = smartCleanText(document.getElementById('paste-textarea').value);
       showImportPreview(parsed);
     });
 
-    // --- 智能编辑台事件委托与交互控制 ---
     const previewCloud = document.getElementById('preview-cloud');
     if (previewCloud) {
       previewCloud.addEventListener('click', (e) => {
@@ -2391,7 +2322,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       });
     }
 
-    // 保存选中导入的名册
     document.getElementById('btn-save-import').addEventListener('click', () => {
       const selectedItems = previewList.filter(item => item.selected);
       if (selectedItems.length === 0) {
@@ -2410,7 +2340,6 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       showToast(`成功导入《${className}》共 ${currentStudents.length} 名同学！`, 'success', 3500);
     });
 
-    // 统计重置
     document.getElementById('btn-reset-pool').addEventListener('click', () => {
       if (!confirm('确定要清空并重置当前的所有互动记录吗？')) return;
       currentStudents.forEach(s => s.pickCount = 0);
@@ -2421,13 +2350,11 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
       showToast('统计次数及历史记录已清空', 'success');
     });
 
-    // ========================================================================
-    // PPT 翻页笔及键盘核心映射层
-    // ========================================================================
+
+
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      
-      // 专属隐蔽彩蛋：Ctrl + Shift + S 显示作者 shen
+
       if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
         e.preventDefault();
         showToast('Created & Designed with ♥ by shen · All Rights Reserved', 'info', 4000);
@@ -2436,19 +2363,17 @@ window.defaultClassName = "AI 智能模拟演示班级 (60人)";
 
       const code = e.keyCode || e.which;
 
-      // 翻页笔下翻页 / 空格 / Enter -> 开始随机选择
       if (code === 32 || code === 34 || code === 40 || code === 13) {
         e.preventDefault();
         startQuantumDraw();
       }
-      // 翻页笔上翻页 / 上箭头 -> 撤销上一次选择
+
       if (code === 33 || code === 38) {
         e.preventDefault();
         undoLastPick();
       }
     });
 
-    // 进场特效
     if (typeof gsap !== 'undefined') {
       gsap.from('.header-bar', { y: -25, opacity: 0, duration: 0.5, ease: 'power2.out' });
       gsap.from('.hero-stage-card', { scale: 0.96, opacity: 0, duration: 0.6, delay: 0.1, ease: 'power2.out' });

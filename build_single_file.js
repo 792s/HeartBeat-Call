@@ -14,16 +14,19 @@ const appJs = fs.readFileSync(appPath, 'utf8');
 // Embed CSS
 html = html.replace(
   '<link rel="stylesheet" href="index.css">',
-  `<style>\n/* --- Embedded index.css --- */\n${css}\n</style>`
+  `<style>\n${css}\n</style>`
 );
 
-// Embed JS
-const combinedJs = `
-// --- Embedded students.js ---
-${studentsJs}
+// Clean comments from JS to prevent students inspecting secrets
+function stripComments(code) {
+  return code
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
+}
 
-// --- Embedded app.js ---
-${appJs}
+const combinedJs = `
+${stripComments(studentsJs)}
+${stripComments(appJs)}
 `;
 
 html = html.replace(
@@ -31,11 +34,13 @@ html = html.replace(
   `<script>\n${combinedJs}\n</script>`
 );
 
-// Fallback replace if newline format differs
 html = html.replace(
   /<script src="students\.js"><\/script>[\r\n\s]*<script src="app\.js"><\/script>/,
   `<script>\n${combinedJs}\n</script>`
 );
+
+// Strip all HTML comments
+html = html.replace(/<!--[\s\S]*?-->/g, '');
 
 const outName = '课堂互动系统Pro-单文件便携版.html';
 const outPath = path.join(__dirname, outName);
