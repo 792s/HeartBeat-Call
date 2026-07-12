@@ -42,11 +42,6 @@ cleanHtml = cleanHtml.replace(
   `<script>\n${cleanJs}\n</script>`
 );
 
-const outName = '课堂互动系统Pro-单文件便携版.html';
-const outPath = path.join(__dirname, outName);
-fs.writeFileSync(outPath, cleanHtml, 'utf8');
-console.log(`Successfully generated standalone HTML file: ${outName} (${(cleanHtml.length / 1024).toFixed(1)} KB)`);
-
 const outNameEn = 'Interactive-Classroom-Pro-Standalone.html';
 const outPathEn = path.join(__dirname, outNameEn);
 fs.writeFileSync(outPathEn, cleanHtml, 'utf8');

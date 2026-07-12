@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>使用教程</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px 40px 16px;
+      box-sizing: border-box;
+    }
+    .header {
+      text-align: center;
+      padding: 30px 0 20px 0;
+      border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      font-size: 20px;
+      margin: 0 0 8px 0;
+      color: #06b6d4;
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      font-size: 14px;
+      color: #94a3b8;
+      margin: 0;
+    }
+    .card {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(6, 182, 212, 0.15);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #06b6d4;
+      margin-top: 0;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title span {
+      background: rgba(6, 182, 212, 0.15);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #06b6d4;
+    }
+    ol, ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    strong {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .highlight-box {
+      background: rgba(6, 182, 212, 0.08);
+      border-left: 4px solid #06b6d4;
+      padding: 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #4b5563;
+      margin-top: 30px;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>课堂互动系统</h1>
+      <p>手机极简使用教程</p>
+    </div>
+
+    <!-- 卡片 1 -->
+    <div class="card">
+      <div class="card-title">
+        <span>步骤 1</span> 开启与全屏
+      </div>
+      <ol>
+        <li>在大屏设备上，双击打开 <strong>Interactive-Classroom-Pro-Standalone.html</strong>（支持离线使用）。</li>
+        <li>点击页面右上角的 <strong>【全屏】</strong> 图标（四个箭头向外的图标），即可充满整个屏幕。</li>
+      </ol>
+    </div>
+
+    <!-- 卡片 2 -->
+    <div class="card">
+      <div class="card-title">
+        <span>步骤 2</span> 开始选择学生
+      </div>
+      <ol>
+        <li>用手指点击屏幕下方正中央的蓝色 <strong>【开始选择】</strong> 按钮，名单即开始滚动。</li>
+        <li>再次点击该按钮，滚动结束并定格展示选中学生的名字。</li>
+      </ol>
+    </div>
+
+    <!-- 卡片 3 -->
+    <div class="card">
+      <div class="card-title">
+        <span>步骤 3</span> 查看点名状态
+      </div>
+      <ul>
+        <li><strong>名单矩阵（下方）</strong>：未抽中的同学名字为亮白色，已抽中的同学名字会自动变暗并带绿色边框。</li>
+        <li><strong>排行榜（右上）</strong>：显示今天被抽中次数最多的前 5 名同学。</li>
+        <li><strong>点名日志（右下）</strong>：滚动记录今天抽中学生的名字和详细时间。</li>
+      </ul>
+    </div>
+
+    <!-- 卡片 4 -->
+    <div class="card">
+      <div class="card-title">
+        <span>功能 4</span> 快捷按钮操作
+      </div>
+      <ul>
+        <li><strong>重置统计</strong>：点击右侧的 <strong>【重置统计】</strong> 按钮，可将所有同学的抽中频次清零。</li>
+        <li><strong>静音切换</strong>：点击右上角 <strong>【喇叭】</strong> 图标，可关闭或开启抽选音效。</li>
+        <li><strong>修改班级</strong>：点击左上角的 <strong>【班级名称】</strong>，可呼出名单修改和导入界面。</li>
+      </ul>
+    </div>
+
+    <!-- 卡片 5 -->
+    <div class="card">
+      <div class="card-title">
+        <span>功能 5</span> 名单锁定保护
+      </div>
+      <ul>
+        <li><strong>锁定名单</strong>：点击右上角 <strong>【锁定名单】</strong> 锁头按钮。锁定后，设置、重置、导入按钮均会自动隐藏，防止他人误触。</li>
+        <li><strong>解除锁定</strong>：用手指点击或触摸屏幕 <strong>【最左下角】（即 `Crafted with AI by shen` 文字所在位置）</strong> 区域，快速<strong>双击两下</strong>（或长按 1.5 秒），即可解除锁定。</li>
+      </ul>
+      <div class="highlight-box">
+        提示：解锁区设计在屏幕最左下角，便于挂在高处的教学大屏触控操作。
+      </div>
+    </div>
+
+    <div class="footer">
+      Designed & Created by shen
+    </div>
+  </div>
+</body>
+</html>
