@@ -1159,8 +1159,13 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function startEngine() {
     loadState();
     bindEvents();
-  });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startEngine);
+  } else {
+    startEngine();
+  }
 })();
