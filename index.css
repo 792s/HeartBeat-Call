@@ -255,6 +255,25 @@ html, body {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 1.2vw;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.main-dashboard-grid.sidebar-hidden {
+  grid-template-columns: 1fr;
+}
+
+.main-dashboard-grid.sidebar-hidden .sidebar-panel-group {
+  display: none !important;
+}
+
+.main-dashboard-grid.sidebar-hidden .hero-name-text {
+  font-size: clamp(3rem, 6.5vw, 6.2rem);
+  letter-spacing: 6px;
+}
+
+.main-dashboard-grid.sidebar-hidden .multi-name-box {
+  font-size: clamp(2rem, 3.8vw, 3.8rem);
+  padding: 8px 24px;
 }
 
 .hero-stage-card {
@@ -511,8 +530,8 @@ html, body {
   border-radius: var(--radius-sm);
   font-size: 1.05rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -524,33 +543,71 @@ html, body {
 
 .matrix-cell:hover {
   border-color: var(--accent-primary);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.15);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
   transform: translateY(-1px);
 }
 
 .matrix-cell.active-scan {
-  background: var(--accent-primary);
-  color: #000;
+  background: var(--accent-primary) !important;
+  color: #000 !important;
   font-weight: 900;
-  box-shadow: 0 0 16px var(--accent-glow);
-  transform: scale(1.05);
+  box-shadow: 0 0 20px var(--accent-glow);
+  transform: scale(1.08);
   z-index: 5;
   border-color: var(--accent-primary);
+  opacity: 1 !important;
 }
 
 .matrix-cell.picked {
-  border-color: rgba(16, 185, 129, 0.35);
-  background: rgba(16, 185, 129, 0.1);
-  color: #a7f3d0;
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.14);
+  color: #86efac;
+  opacity: 0.65;
+}
+
+.matrix-cell.picked::before {
+  content: "✓ ";
+  font-size: 0.85em;
+  font-weight: 900;
+  margin-right: 2px;
+  color: #34d399;
 }
 
 .matrix-cell.picked.active-scan {
-  background: var(--win-color);
-  color: #000;
+  background: var(--win-color) !important;
+  color: #000 !important;
   font-weight: 900;
   border-color: var(--win-color);
-  box-shadow: 0 0 20px var(--win-glow);
+  box-shadow: 0 0 25px var(--win-glow);
+  opacity: 1 !important;
+}
+
+.matrix-cell.leave {
+  background: rgba(239, 68, 68, 0.08) !important;
+  border: 1.5px dashed rgba(239, 68, 68, 0.35) !important;
+  color: rgba(255, 255, 255, 0.35) !important;
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.matrix-cell.leave::after {
+  content: "假";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  text-decoration: none;
 }
 
 .matrix-cell .count-badge {
@@ -568,6 +625,15 @@ html, body {
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+.btn-undo-touch.active-ready {
+  opacity: 1 !important;
+  cursor: pointer !important;
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
 }
 
 /* ==========================================================================

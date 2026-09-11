@@ -21,7 +21,7 @@
     fast:   { totalSteps: 20, baseInterval: 45,  decelStep: 14 }
   };
 
-  let currentStudents = []; // 当前名单列表 { name, pickCount }
+  let currentStudents = []; // 当前名单列表 { name, pickCount, isLeave }
   let pickHistory = [];     // 历史提问流水 [{ name, time }]
   let isSpinning = false;
   let audioEnabled = true;
@@ -29,7 +29,8 @@
   let noRepeat = false;     // 是否开启不重复提问
   let isRosterLocked = false; // 是否开启隐形纯净授课锁定模式
   let drawCount = 1;        // 提问人数 (1人/2人/4人)
-  let lastPickedNames = []; // 供上翻页键撤销所用
+  let lastPickedNames = []; // 供撤销所用
+  let hideSidebar = false;  // 是否隐藏右侧排行榜（大字模式）
 
   let audioCtx = null;
 
@@ -109,6 +110,7 @@
         history: pickHistory,
         noRepeat,
         isRosterLocked,
+        hideSidebar,
         className: document.getElementById('current-class-name').textContent
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -139,22 +141,57 @@
     }
   }
 
+  function syncSidebarUI() {
+    const grid = document.querySelector('.main-dashboard-grid');
+    const btnShow = document.getElementById('btn-show-sidebar');
+    const btnHide = document.getElementById('btn-hide-sidebar');
+    if (!grid) return;
+    if (hideSidebar) {
+      grid.classList.add('sidebar-hidden');
+      if (btnHide) btnHide.classList.add('active');
+      if (btnShow) btnShow.classList.remove('active');
+    } else {
+      grid.classList.remove('sidebar-hidden');
+      if (btnShow) btnShow.classList.add('active');
+      if (btnHide) btnHide.classList.remove('active');
+    }
+  }
+
+  function syncUndoButtonUI() {
+    const btnUndo = document.getElementById('btn-undo-draw');
+    if (!btnUndo) return;
+    if (lastPickedNames && lastPickedNames.length > 0 && !isSpinning) {
+      btnUndo.classList.add('active-ready');
+      btnUndo.title = `撤销对【${lastPickedNames.join('、')}】的本次抽取`;
+    } else {
+      btnUndo.classList.remove('active-ready');
+      btnUndo.title = '当前无点名记录可撤销';
+    }
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const data = JSON.parse(raw);
         if (data.students && data.students.length > 0) {
-          currentStudents = data.students;
+          currentStudents = data.students.map(s => ({
+            name: s.name,
+            pickCount: s.pickCount || 0,
+            isLeave: !!s.isLeave
+          }));
           pickHistory = data.history || [];
           noRepeat = !!data.noRepeat;
           isRosterLocked = !!data.isRosterLocked;
+          hideSidebar = !!data.hideSidebar;
           if (data.className) {
             document.getElementById('current-class-name').textContent = data.className;
           }
           document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
           syncNoRepeatUI();
           syncLockStateUI();
+          syncSidebarUI();
+          syncUndoButtonUI();
           renderStudentMatrix();
           updateDashboardStats();
           return;
@@ -169,23 +206,11 @@
   function initEmptyState() {
     currentStudents = [];
     pickHistory = [];
+    lastPickedNames = [];
     document.getElementById('current-class-name').textContent = '未导入名单';
-    document.getElementById('hero-name-text').textContent = '等待导入名单';
-    renderStudentMatrix();
-    updateDashboardStats();
-    syncLockStateUI();
-    saveState();
-  }
-
-  function loadDefaultClass15() {
-    const defaultList = window.defaultClass15Students || [];
-    currentStudents = defaultList.map(s => ({
-      name: s.name,
-      pickCount: 0
-    }));
-    pickHistory = [];
-    document.getElementById('current-class-name').textContent = window.defaultClassName || "AI 智能模拟演示班级 (60人)";
-    document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
+    document.getElementById('hero-name-text').textContent = '请点击导入班级名单';
+    syncSidebarUI();
+    syncUndoButtonUI();
     renderStudentMatrix();
     updateDashboardStats();
     syncLockStateUI();
@@ -234,10 +259,19 @@
 
     container.innerHTML = currentStudents.map((s, idx) => {
       const isPicked = s.pickCount > 0;
+      const isLeave = !!s.isLeave;
+      let cellClasses = ['matrix-cell'];
+      if (isPicked) cellClasses.push('picked');
+      if (isLeave) cellClasses.push('leave');
+      
+      const titleHint = isLeave 
+        ? `${s.name} [请假免抽中] · 点击恢复在席` 
+        : `${s.name} (已点名 ${s.pickCount} 次) · 点击可标记请假免抽`;
+
       return `
-        <div class="matrix-cell ${isPicked ? 'picked' : ''}" id="matrix-cell-${idx}" title="${s.name} (已被抽中 ${s.pickCount} 次)" data-idx="${idx}">
+        <div class="${cellClasses.join(' ')}" id="matrix-cell-${idx}" title="${titleHint}" data-idx="${idx}">
           <span>${s.name}</span>
-          ${isPicked ? `<span class="count-badge">${s.pickCount}</span>` : ''}
+          ${isPicked && !isLeave ? `<span class="count-badge">${s.pickCount}</span>` : ''}
         </div>
       `;
     }).join('');
@@ -245,22 +279,37 @@
 
   // --- 看板与排行常驻数据动态刷新 ---
   function updateDashboardStats() {
+    const activeStudents = currentStudents.filter(s => !s.isLeave);
+    const leaveCount = currentStudents.filter(s => s.isLeave).length;
+    const activeTotal = activeStudents.length;
+
     const totalPicks = currentStudents.reduce((sum, s) => sum + (s.pickCount || 0), 0);
-    const uniquePicked = currentStudents.filter(s => s.pickCount > 0).length;
-    const coverage = currentStudents.length > 0 ? Math.round((uniquePicked / currentStudents.length) * 100) : 0;
+    const uniquePicked = activeStudents.filter(s => s.pickCount > 0).length;
+    const coverage = activeTotal > 0 ? Math.round((uniquePicked / activeTotal) * 100) : 0;
 
     document.getElementById('stat-total-picks').textContent = totalPicks;
     document.getElementById('stat-unique-picks').textContent = uniquePicked;
+    document.getElementById('grid-student-count').textContent = activeTotal;
     document.getElementById('grid-coverage-text').textContent = `已抽 ${coverage}%`;
+
+    const elLeave = document.getElementById('grid-leave-text');
+    if (elLeave) {
+      if (leaveCount > 0) {
+        elLeave.style.display = 'inline-block';
+        elLeave.textContent = `请假 ${leaveCount}人`;
+      } else {
+        elLeave.style.display = 'none';
+      }
+    }
 
     const elBar = document.getElementById('progress-bar-fill');
     if (elBar) {
       elBar.style.width = coverage + '%';
     }
 
-    // 统计提问之王
+    // 统计提问之王 (仅统计在席同学)
     let maxS = null;
-    currentStudents.forEach(s => {
+    activeStudents.forEach(s => {
       if (s.pickCount > 0) {
         if (!maxS || s.pickCount > maxS.pickCount) maxS = s;
       }
@@ -268,7 +317,7 @@
     document.getElementById('stat-max-student').textContent = maxS ? `${maxS.name} (${maxS.pickCount}次)` : '-';
 
     // 渲染 Top 5 排行榜常驻卡片
-    const sorted = currentStudents.slice().sort((a, b) => (b.pickCount || 0) - (a.pickCount || 0)).slice(0, 5);
+    const sorted = activeStudents.slice().sort((a, b) => (b.pickCount || 0) - (a.pickCount || 0)).slice(0, 5);
     const topContainer = document.getElementById('top-list-container');
     const maxCount = sorted[0] && sorted[0].pickCount > 0 ? sorted[0].pickCount : 1;
 
@@ -317,24 +366,35 @@
       tryOpenImportModal();
       return;
     }
+
+    // 筛选在席学生候选池
+    const activeIndices = currentStudents.map((s, i) => (!s.isLeave ? i : -1)).filter(i => i !== -1);
+    if (activeIndices.length === 0) {
+      showToast('⚠️ 当前无在席学生（所有人都已被标记为请假）！', 'warning');
+      return;
+    }
+
     initAudio();
 
-    // 抽取池构建
+    // 抽取池构建 (严格跳过请假人员)
     let eligibleIndices = [];
     if (noRepeat) {
       currentStudents.forEach((s, idx) => {
-        if (s.pickCount === 0) eligibleIndices.push(idx);
+        if (!s.isLeave && s.pickCount === 0) eligibleIndices.push(idx);
       });
       if (eligibleIndices.length === 0) {
-        showToast('所有人已完成一轮互动，已自动开始新一轮！', 'info');
-        currentStudents.forEach(s => s.pickCount = 0);
-        eligibleIndices = currentStudents.map((_, i) => i);
+        showToast('所有在席同学已完成一轮，已自动开启新一轮！', 'info');
+        currentStudents.forEach(s => {
+          if (!s.isLeave) s.pickCount = 0;
+        });
+        eligibleIndices = currentStudents.map((s, i) => (!s.isLeave ? i : -1)).filter(i => i !== -1);
       }
     } else {
-      eligibleIndices = currentStudents.map((_, i) => i);
+      eligibleIndices = activeIndices;
     }
 
     isSpinning = true;
+    syncUndoButtonUI();
     const btnStart = document.getElementById('btn-start-draw');
     btnStart.disabled = true;
     btnStart.innerHTML = `
@@ -383,10 +443,10 @@
       if (elapsed - lastTick >= interval) {
         lastTick = elapsed;
 
-        // 随机切换显示人名
+        // 随机切换显示人名 (严格在在席池中切换)
         let scanIdx;
         if (step >= config.totalSteps - 3 && winners.length === 1) {
-          scanIdx = (winners[0] + (config.totalSteps - step)) % currentStudents.length;
+          scanIdx = winners[0];
         } else {
           scanIdx = eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)];
         }
@@ -509,6 +569,7 @@
       <span>开始选择</span>
     `;
     isSpinning = false;
+    syncUndoButtonUI();
   }
 
   // --- 一键撤销上次点名 ---
@@ -531,6 +592,7 @@
     const undoneNames = lastPickedNames.join('、');
     showToast(`↩️ 已撤销对【${undoneNames}】的记录，统计已回滚`, 'success');
     lastPickedNames = [];
+    syncUndoButtonUI();
     renderStudentMatrix();
     updateDashboardStats();
     saveState();
@@ -781,6 +843,57 @@
     document.getElementById('btn-start-draw').addEventListener('click', startQuantumDraw);
     document.getElementById('hero-card').addEventListener('click', startQuantumDraw);
 
+    // 触屏专属一键撤销
+    const btnUndoDraw = document.getElementById('btn-undo-draw');
+    if (btnUndoDraw) {
+      btnUndoDraw.addEventListener('click', (e) => {
+        e.stopPropagation();
+        undoLastPick();
+      });
+    }
+
+    // 侧边栏/排行榜显隐切换 (大字模式)
+    const btnShowSide = document.getElementById('btn-show-sidebar');
+    const btnHideSide = document.getElementById('btn-hide-sidebar');
+    if (btnShowSide) {
+      btnShowSide.addEventListener('click', () => {
+        hideSidebar = false;
+        syncSidebarUI();
+        saveState();
+        showToast('已恢复右侧排行榜与动态', 'info', 1500);
+      });
+    }
+    if (btnHideSide) {
+      btnHideSide.addEventListener('click', () => {
+        hideSidebar = true;
+        syncSidebarUI();
+        saveState();
+        showToast('已开启大字主屏模式（已隐藏侧栏）', 'info', 1500);
+      });
+    }
+
+    // 名单矩阵点击切换请假免抽状态
+    const matrixContainer = document.getElementById('student-matrix');
+    if (matrixContainer) {
+      matrixContainer.addEventListener('click', (e) => {
+        if (isSpinning) return;
+        const cell = e.target.closest('.matrix-cell');
+        if (!cell) return;
+        const idx = parseInt(cell.dataset.idx, 10);
+        if (isNaN(idx) || !currentStudents[idx]) return;
+
+        currentStudents[idx].isLeave = !currentStudents[idx].isLeave;
+        if (currentStudents[idx].isLeave) {
+          showToast(`已将【${currentStudents[idx].name}】标记为请假免抽`, 'info', 1500);
+        } else {
+          showToast(`已恢复【${currentStudents[idx].name}】正常在席`, 'success', 1500);
+        }
+        renderStudentMatrix();
+        updateDashboardStats();
+        saveState();
+      });
+    }
+
     // 提问人数
     document.querySelectorAll('[data-count]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -830,7 +943,7 @@
             <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
           </svg>
         `;
-        label.textContent = '声效开启';
+        if (label) label.textContent = '声效开启';
         showToast('音效已开启', 'info');
       } else {
         icon.innerHTML = `
@@ -838,7 +951,7 @@
             <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
           </svg>
         `;
-        label.textContent = '静音';
+        if (label) label.textContent = '静音';
         showToast('音效已静音', 'info');
       }
     });
@@ -935,7 +1048,7 @@
       tryOpenImportModal();
     });
 
-    // 备用键盘热键 Ctrl+L 或 F2 隐形加锁 / 解锁 (无说明文字)
+    // 备用键盘热键 Ctrl+L 或 F2 隐形加锁 / 解锁
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey && (e.key === 'l' || e.key === 'L')) || e.key === 'F2') {
         e.preventDefault();
@@ -984,18 +1097,6 @@
         document.getElementById('import-panel-paste').classList.toggle('hidden', mode !== 'paste');
       });
     });
-
-    // 快捷加载内置示例名单进行测试
-    const btnLoadSample = document.getElementById('btn-load-sample-quick');
-    if (btnLoadSample) {
-      btnLoadSample.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        loadDefaultClass15();
-        document.getElementById('modal-import').classList.remove('active');
-        showToast('已加载《AI 虚拟模拟班级 (60人)》演示名单！', 'success');
-      });
-    }
 
     const btnClearRoster = document.getElementById('btn-clear-roster');
     if (btnClearRoster) {
