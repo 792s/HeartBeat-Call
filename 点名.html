@@ -3849,9 +3849,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         htmlDoc = htmlDoc.slice(0, headCloseIdx) + seedScript + '\n' + htmlDoc.slice(headCloseIdx);
       } else {
         htmlDoc = seedScript + '\n' + htmlDoc;
-      }
+      }
       htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
-      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
+      htmlDoc = htmlDoc.replace(/<div class="toast (?:success|warning|info)"[\s\S]*?<\/div>/g, '');
       htmlDoc = removeScriptBlocks(htmlDoc, tag => /id=["']engine-xlsx-lib["']/.test(tag));
       htmlDoc = removeScriptBlocks(htmlDoc, tag => /tesseract/i.test(tag));
       htmlDoc = removeScriptBlocks(htmlDoc, tag => /gsap/i.test(tag));

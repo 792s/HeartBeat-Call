@@ -117,9 +117,10 @@ function buildClassVersion(html, className, names) {
   } else {
     doc = seedScript + '\n' + doc;
   }
-  // 清除弹窗激活状态及临时吐司
+  // 清除弹窗激活状态及可能残留的临时吐司消息
+  // （精确匹配消息体，保留 toast-container 容器——容器被删会导致所有提示失效）
   doc = doc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
-  doc = doc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
+  doc = doc.replace(/<div class="toast (?:success|warning|info)"[\s\S]*?<\/div>/g, '');
   // 班级版瘦身：结构化移除表格解析引擎、OCR 脚本、动画库与 OCR 页签入口
   doc = removeScriptBlocks(doc, tag => /id=["']engine-xlsx-lib["']/.test(tag));
   doc = removeScriptBlocks(doc, tag => /tesseract/i.test(tag));

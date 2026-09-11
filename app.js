@@ -1891,9 +1891,12 @@
         htmlDoc = seedScript + '\n' + htmlDoc;
       }
 
-      // 清除弹窗激活状态及临时吐司
+      // 清除弹窗激活状态及可能残留的临时吐司消息。
+      // 注意：必须精确匹配 toast success/warning/info 消息体，
+      // 不能用 class="toast 前缀模糊匹配——那会把 toast-container 提示容器
+      // 本身也删掉，导致导出文件里所有错误/成功提示全部失效！
       htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
-      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
+      htmlDoc = htmlDoc.replace(/<div class="toast (?:success|warning|info)"[\s\S]*?<\/div>/g, '');
       // 关键优化：移除大体积的表格解析引擎、OCR脚本和动画库，让导出的班级专属点名页面极致轻量，开箱即用。
       // 必须用结构化扫描整块移除，不能用正则全文匹配——否则会误伤 app.js 源码文本中的同款正则字面量，截断主脚本。
       htmlDoc = removeScriptBlocks(htmlDoc, tag => /id=["']engine-xlsx-lib["']/.test(tag));
