@@ -15,13 +15,9 @@
 </head>
 <!-- Copyright (c) 792. All rights reserved. -->
 <body>
-  <!-- 赛博全息背景 -->
-  <div class="cyber-background">
-    <div class="ambient-light-1"></div>
-    <div class="ambient-light-2"></div>
-  </div>
-  <div class="cyber-grid"></div>
-  <div class="scan-line"></div>
+  <!-- 现代纯净柔光环境背景 -->
+  <div class="studio-ambient-bg"></div>
+
 
   <!-- 庆祝礼花与能量粒子画布 -->
   <canvas id="confetti-canvas"></canvas>
@@ -39,7 +35,7 @@
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
           </svg>
         </div>
-        <span id="current-class-name" style="font-weight:800; font-size:1rem; color:#fff; letter-spacing:0.5px;">未录入名单</span>
+        <span id="current-class-name" style="font-weight:800; font-size:1.05rem; color:var(--text-primary); letter-spacing:0.5px;">未录入名单</span>
       </div>
 
       <!-- 顶部操作区 -->
@@ -196,8 +192,9 @@
 
       <!-- 右侧：累计提问人次 -->
       <div class="minimal-stats-right">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">累计提问 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 人次</span>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">累计提问 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:var(--text-primary); font-weight:800;">0</strong> 人次</span>
       </div>
+
     </footer>
   </main>
 

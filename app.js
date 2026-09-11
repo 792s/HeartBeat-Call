@@ -542,17 +542,17 @@
     playWinSound();
     launchConfetti();
 
-    // 教室后排高可见度高光震动聚焦特效
+    // 教室后排高清晰度聚焦微弹特效
     const heroCard = document.getElementById('hero-card');
     const heroText = document.getElementById('hero-name-text');
     if (typeof gsap !== 'undefined') {
       gsap.fromTo(heroCard, 
-        { boxShadow: '0 0 45px rgba(6, 182, 212, 0.95)', borderColor: 'rgba(6, 182, 212, 0.9)' }, 
-        { boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)', borderColor: 'rgba(255, 255, 255, 0.1)', duration: 1.8, ease: 'power2.out' }
+        { boxShadow: '0 20px 50px -10px rgba(5, 150, 105, 0.35)', borderColor: '#10b981' }, 
+        { boxShadow: '0 16px 36px -6px rgba(15, 23, 42, 0.08)', borderColor: '#cbd5e1', duration: 1.5, ease: 'power2.out' }
       );
       gsap.fromTo(heroText, 
-        { scale: 1.15, textShadow: '0 0 25px rgba(6, 182, 212, 0.95)' }, 
-        { scale: 1, textShadow: '0 0 0px rgba(0,0,0,0)', duration: 0.8, ease: 'back.out(1.7)' }
+        { scale: 1.12 }, 
+        { scale: 1, duration: 0.6, ease: 'back.out(1.8)' }
       );
     }
 
@@ -566,7 +566,7 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
         <polygon points="5 3 19 12 5 21 5 3"/>
       </svg>
-      <span>开始选择</span>
+      <span>开始抽选</span>
     `;
     isSpinning = false;
     syncUndoButtonUI();
