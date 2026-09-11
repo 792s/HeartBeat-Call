@@ -89,11 +89,13 @@
         </button>
 
         <!-- 导出专属独立网页 -->
-        <button class="btn btn-glass" id="btn-export-standalone" title="将当前班级名单导出为独立的HTML文件">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        <button class="btn btn-glass" id="btn-export-standalone" title="生成并下载该班专属的独立点名网页">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
           </svg>
-          <span>导出网页</span>
+          <span>生成班级版</span>
         </button>
 
         <!-- 导入名单 -->
@@ -106,69 +108,69 @@
       </div>
     </header>
 
-    <!-- 仪表盘上方区 (点名大屏与排行榜) -->
+    <!-- 仪表盘上方区 (点名大屏与统计榜) -->
     <section class="main-dashboard-grid">
       <!-- 核心点名展示台 -->
       <div class="hero-stage-card" id="hero-card">
         <div class="stage-card-inner">
           <div class="status-pill" id="stage-status-pill">
             <span class="status-dot"></span>
-            <span id="stage-status-text">准备就绪</span>
+            <span id="stage-status-text">点名就绪</span>
           </div>
           
           <div id="name-display-box" class="name-display-box">
-            <div class="hero-name-text" id="hero-name-text">等待录入名单</div>
+            <div class="hero-name-text" id="hero-name-text">等待导入名单</div>
           </div>
         </div>
       </div>
 
-      <!-- 右侧常驻榜单面板 -->
+      <!-- 右侧榜单面板 -->
       <aside class="sidebar-panel-group">
-        <!-- 发言统计榜 -->
+        <!-- 提问统计 -->
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" class="panel-icon">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
             </svg>
-            <span>发言统计榜</span>
+            <span>提问统计</span>
           </h3>
           <div id="top-list-container" class="top-list-container">
-            <div class="empty-state-text">暂无发言记录</div>
+            <div class="empty-state-text">暂无记录</div>
           </div>
         </div>
 
-        <!-- 本次点名记录 -->
+        <!-- 点名记录 -->
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="panel-icon">
               <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/>
             </svg>
-            <span>本次点名记录</span>
+            <span>点名记录</span>
           </h3>
           <div id="history-log-container" class="history-log-container">
-            <div class="empty-state-text">等待开始点名...</div>
+            <div class="empty-state-text">等待点名...</div>
           </div>
         </div>
       </aside>
     </section>
 
-    <!-- 下方全班花名册矩阵 -->
+    <!-- 下方学生名单矩阵 -->
     <section class="roster-matrix-container">
       <div class="roster-header">
         <div class="roster-header-left">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
-          <span class="roster-title">全班花名册</span>
-          <span class="coverage-badge" id="grid-coverage-text">覆盖 0%</span>
+          <span class="roster-title">学生名单</span>
+          <span class="coverage-badge" id="grid-coverage-text">已点 0%</span>
           <span class="coverage-badge leave-badge" id="grid-leave-text" style="display:none;">请假 0人</span>
-          <span class="roster-tip">(轻触学生卡片可标记请假免抽)</span>
+          <span class="roster-tip">(点击卡片标记请假)</span>
         </div>
         <button class="btn btn-glass btn-reset" id="btn-reset-pool">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
-          <span>重置记录</span>
+          <span>清空记录</span>
         </button>
       </div>
       <div class="student-matrix" id="student-matrix">
@@ -178,15 +180,15 @@
 
     <!-- 底部控制台 -->
     <footer class="bottom-control-deck">
-      <!-- 左侧：覆盖率进度条 -->
+      <!-- 左侧：点名进度 -->
       <div class="minimal-stats-left">
-        <span class="stats-label">覆盖进度: <strong id="stat-unique-picks" class="stat-highlight">0</strong> / <span id="grid-student-count">0</span></span>
+        <span class="stats-label">点名进度: <strong id="stat-unique-picks" class="stat-highlight">0</strong> / <span id="grid-student-count">0</span></span>
         <div class="progress-bar-track">
           <div class="progress-bar-fill" id="progress-bar-fill"></div>
         </div>
       </div>
 
-      <!-- 中间：核心抽取按钮与撤销按钮 -->
+      <!-- 中间：核心抽取按钮 (无撤销按钮) -->
       <div class="action-center">
         <button class="btn-main-draw" id="btn-start-draw">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -194,17 +196,11 @@
           </svg>
           <span>开始点名</span>
         </button>
-        <button class="btn btn-glass btn-undo-touch" id="btn-undo-draw" title="撤销上一次点名">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-          </svg>
-          <span>撤销</span>
-        </button>
       </div>
 
       <!-- 右侧：累计提问人次 -->
       <div class="minimal-stats-right">
-        <span class="stats-label">累计提问 <strong id="stat-total-picks" class="stat-number">0</strong> 人次</span>
+        <span class="stats-label">已提问 <strong id="stat-total-picks" class="stat-number">0</strong> 次</span>
       </div>
     </footer>
   </main>
@@ -331,17 +327,6 @@
         <!-- 页签 3：图片文字识别 (OCR) -->
         <div id="import-panel-ocr" class="hidden">
           <input type="file" id="file-input-ocr" accept="image/*" style="display:none;">
-          
-          <div class="ocr-native-hint-bar">
-            <span class="hint-icon">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-              </svg>
-            </span>
-            <span class="hint-text">
-              <strong>复杂座次表/反光照片：</strong>可直接将照片拖到项目目录下的 <code>本地识图助手.bat</code>，调用 Windows 原生神经引擎 0.3 秒提取全部姓名！
-            </span>
-          </div>
 
           <div class="ocr-dropzone" id="ocr-dropzone-area">
             <div class="dropzone-icon">
@@ -351,14 +336,14 @@
                 <polyline points="21 15 16 10 5 21"/>
               </svg>
             </div>
-            <h3 class="dropzone-title">点击选择或拖放花名册照片 / 截图至此</h3>
-            <p class="dropzone-desc">支持纸质花名册拍照、电脑或手机屏幕截图（也可在弹窗打开时按 Ctrl+V 直接粘贴图片）</p>
+            <h3 class="dropzone-title">点击选择或拖放名单照片 / 截图至此</h3>
+            <p class="dropzone-desc">支持纸质花名册拍照、手机相册或电脑屏幕截图（支持按 Ctrl+V 直接粘贴）</p>
           </div>
 
           <!-- 图片预览与识别进度区 -->
           <div id="ocr-preview-container" class="ocr-preview-container" style="display:none;">
             <div class="ocr-thumb-wrap">
-              <img id="ocr-image-preview" class="ocr-thumb-img" alt="花名册预览">
+              <img id="ocr-image-preview" class="ocr-thumb-img" alt="名单预览">
               <button class="btn btn-glass btn-xs ocr-reupload-btn" id="btn-ocr-reupload">更换图片</button>
             </div>
             <div class="ocr-info-wrap">
@@ -408,9 +393,9 @@
           </div>
           <div id="preview-cloud" class="preview-cloud"></div>
           <div class="preview-footer">
-            <input type="text" id="new-class-name" class="class-name-input" value="新授课班级">
-            <button class="btn btn-glass" id="btn-export-from-modal" title="将当前名单导出为专属网页文件">导出网页</button>
-            <button class="btn btn-primary" id="btn-save-import">确认导入</button>
+            <input type="text" id="new-class-name" class="class-name-input" value="我的班级">
+            <button class="btn btn-glass" id="btn-export-from-modal" title="将当前名单保存为该班专属的独立点名文件">生成班级版</button>
+            <button class="btn btn-primary" id="btn-save-import">导入使用</button>
           </div>
         </div>
       </div>
@@ -420,9 +405,9 @@
   <!-- 隐蔽解锁感应区 -->
   <div id="secret-unlock-zone" style="display:none; position:fixed; bottom:0; left:0; width:100px; height:60px; z-index:999999; cursor:default;"></div>
   
-  <!-- 右下角极微标识 -->
+  <!-- 右下角极微作者署名 -->
   <div class="author-signature-right">
-    <span>v1.0 · 课堂点名</span>
+    <span>Crafted with AI by shen</span>
   </div>
 
   <script src="students.js"></script>

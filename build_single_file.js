@@ -36,7 +36,7 @@ if (fs.existsSync(localXlsxPath)) {
   const xlsxCode = fs.readFileSync(localXlsxPath, 'utf8');
   cleanHtml = cleanHtml.replace(
     '<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>',
-    () => `<script>\n${xlsxCode}\n</script>`
+    () => `<script id="engine-xlsx-lib">\n${xlsxCode}\n</script>`
   );
   console.log('Inlined local xlsx.full.min.js successfully');
 }
