@@ -1045,49 +1045,69 @@
         img.src = objectUrl;
       });
 
+      if (statusText) statusText.textContent = '正在预处理图片...';
+      if (statusPercent) statusPercent.textContent = '20%';
+      if (progressFill) progressFill.style.width = '20%';
+
+      // 关键：调用图像预处理增强（自适应对比度拉伸），大幅提升表格型名单识别率
+      const processedCanvas = preprocessImageForOcr(img);
+
       if (statusText) statusText.textContent = '正在加载汉字识别引擎...';
       if (statusPercent) statusPercent.textContent = '30%';
       if (progressFill) progressFill.style.width = '30%';
 
-      const worker = await Tesseract.createWorker('chi_sim', 1, {
-        langPath: 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast',
-        gzip: true,
-        logger: m => {
-          if (m.status === 'recognizing text') {
-            const pct = 30 + Math.round((m.progress || 0) * 70);
-            if (statusText) statusText.textContent = `正在逐格识别文字 (${pct}%)...`;
-            if (statusPercent) statusPercent.textContent = `${pct}%`;
-            if (progressFill) progressFill.style.width = `${pct}%`;
+      // 双模式识别：先用 PSM 6 (统一文本块，适合表格)，若结果不理想再用 PSM 11 (稀疏文本)
+      let bestText = '';
+      let bestNames = [];
+
+      for (const psm of ['6', '11']) {
+        const worker = await Tesseract.createWorker('chi_sim', 1, {
+          langPath: 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast',
+          gzip: true,
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const base = psm === '6' ? 30 : 65;
+              const span = psm === '6' ? 35 : 30;
+              const pct = base + Math.round((m.progress || 0) * span);
+              if (statusText) statusText.textContent = `正在逐格识别文字 (${pct}%)...`;
+              if (statusPercent) statusPercent.textContent = `${pct}%`;
+              if (progressFill) progressFill.style.width = `${pct}%`;
+            }
           }
+        });
+
+        await worker.setParameters({
+          tessedit_pageseg_mode: psm
+        });
+
+        const res = await worker.recognize(processedCanvas);
+        await worker.terminate();
+
+        const text = res.data.text || '';
+        const names = parseOcrRosterText(text);
+
+        if (names.length > bestNames.length) {
+          bestText = text;
+          bestNames = names;
         }
-      });
 
-      // 设置 PSM 11 (Sparse Text)，避免表格网格线切断文字流
-      await worker.setParameters({
-        tessedit_pageseg_mode: '11'
-      });
-
-      const res = await worker.recognize(img);
-      await worker.terminate();
-
-      const text = res.data.text || '';
+        // 如果 PSM 6 已经识别出足够多的名字，跳过 PSM 11
+        if (psm === '6' && names.length >= 15) break;
+      }
 
       if (statusText) statusText.textContent = '识别完成，已提取名单！';
       if (statusPercent) statusPercent.textContent = '100%';
       if (progressFill) progressFill.style.width = '100%';
 
       // 填充原始文字到微调框
-      if (rawTextarea) rawTextarea.value = text.trim();
+      if (rawTextarea) rawTextarea.value = bestText.trim();
       if (rawContainer) rawContainer.style.display = 'block';
-
-      // 提取学生名单
-      const extracted = parseOcrRosterText(text);
 
       setTimeout(() => {
         isOcrProcessing = false;
-        if (extracted && extracted.length > 0) {
-          showImportPreview(extracted);
-          showToast(`已成功识别 ${extracted.length} 位同学，请在下方核对`, 'info', 3000);
+        if (bestNames.length > 0) {
+          showImportPreview(bestNames);
+          showToast(`已成功识别 ${bestNames.length} 位同学，请在下方核对`, 'info', 3000);
         } else {
           showToast('未能从图片中提取到符合规范的名单，可直接在上方文本框修改后点击重新提取', 'warning', 4500);
         }
@@ -1625,9 +1645,12 @@
       // 清除弹窗激活状态及临时吐司
       htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
       htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
-      // 关键优化：移除大体积的表格解析引擎和OCR脚本，让导出的班级专属点名页面极致轻量（~90KB），开箱即用
+      // 关键优化：移除大体积的表格解析引擎、OCR脚本和动画库，让导出的班级专属点名页面极致轻量，开箱即用
       htmlDoc = htmlDoc.replace(/<script\b[^>]*id=["']engine-xlsx-lib["'][^>]*>[\s\S]*?<\/script>/gi, '');
       htmlDoc = htmlDoc.replace(/<script\b[^>]*tesseract[^>]*>[\s\S]*?<\/script>/gi, '');
+      htmlDoc = htmlDoc.replace(/<script\b[^>]*gsap[^>]*>[\s\S]*?<\/script>/gi, '');
+      // 移除多余空行
+      htmlDoc = htmlDoc.replace(/\n{3,}/g, '\n\n');
 
       const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);

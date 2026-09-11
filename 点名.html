@@ -108,6 +108,25 @@ html, body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
 .hidden {
   display: none !important;
 }
@@ -122,7 +141,7 @@ html, body {
     radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.04) 0%, transparent 55%),
     radial-gradient(circle at 85% 100%, rgba(5, 150, 105, 0.03) 0%, transparent 50%),
     radial-gradient(circle at 15% 100%, rgba(217, 119, 6, 0.02) 0%, transparent 50%),
-    #0a0e17;
+    var(--bg-primary);
 }
 
 #confetti-canvas {
@@ -2886,43 +2905,61 @@ window.defaultClassName = "未导入名单";
         img.src = objectUrl;
       });
 
+      if (statusText) statusText.textContent = '正在预处理图片...';
+      if (statusPercent) statusPercent.textContent = '20%';
+      if (progressFill) progressFill.style.width = '20%';
+      const processedCanvas = preprocessImageForOcr(img);
+
       if (statusText) statusText.textContent = '正在加载汉字识别引擎...';
       if (statusPercent) statusPercent.textContent = '30%';
-      if (progressFill) progressFill.style.width = '30%';
+      if (progressFill) progressFill.style.width = '30%';
+      let bestText = '';
+      let bestNames = [];
 
-      const worker = await Tesseract.createWorker('chi_sim', 1, {
-        langPath: 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast',
-        gzip: true,
-        logger: m => {
-          if (m.status === 'recognizing text') {
-            const pct = 30 + Math.round((m.progress || 0) * 70);
-            if (statusText) statusText.textContent = `正在逐格识别文字 (${pct}%)...`;
-            if (statusPercent) statusPercent.textContent = `${pct}%`;
-            if (progressFill) progressFill.style.width = `${pct}%`;
+      for (const psm of ['6', '11']) {
+        const worker = await Tesseract.createWorker('chi_sim', 1, {
+          langPath: 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast',
+          gzip: true,
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const base = psm === '6' ? 30 : 65;
+              const span = psm === '6' ? 35 : 30;
+              const pct = base + Math.round((m.progress || 0) * span);
+              if (statusText) statusText.textContent = `正在逐格识别文字 (${pct}%)...`;
+              if (statusPercent) statusPercent.textContent = `${pct}%`;
+              if (progressFill) progressFill.style.width = `${pct}%`;
+            }
           }
-        }
-      });
-      await worker.setParameters({
-        tessedit_pageseg_mode: '11'
-      });
+        });
 
-      const res = await worker.recognize(img);
-      await worker.terminate();
+        await worker.setParameters({
+          tessedit_pageseg_mode: psm
+        });
 
-      const text = res.data.text || '';
+        const res = await worker.recognize(processedCanvas);
+        await worker.terminate();
+
+        const text = res.data.text || '';
+        const names = parseOcrRosterText(text);
+
+        if (names.length > bestNames.length) {
+          bestText = text;
+          bestNames = names;
+        }
+        if (psm === '6' && names.length >= 15) break;
+      }
 
       if (statusText) statusText.textContent = '识别完成，已提取名单！';
       if (statusPercent) statusPercent.textContent = '100%';
       if (progressFill) progressFill.style.width = '100%';
-      if (rawTextarea) rawTextarea.value = text.trim();
-      if (rawContainer) rawContainer.style.display = 'block';
-      const extracted = parseOcrRosterText(text);
+      if (rawTextarea) rawTextarea.value = bestText.trim();
+      if (rawContainer) rawContainer.style.display = 'block';
 
       setTimeout(() => {
         isOcrProcessing = false;
-        if (extracted && extracted.length > 0) {
-          showImportPreview(extracted);
-          showToast(`已成功识别 ${extracted.length} 位同学，请在下方核对`, 'info', 3000);
+        if (bestNames.length > 0) {
+          showImportPreview(bestNames);
+          showToast(`已成功识别 ${bestNames.length} 位同学，请在下方核对`, 'info', 3000);
         } else {
           showToast('未能从图片中提取到符合规范的名单，可直接在上方文本框修改后点击重新提取', 'warning', 4500);
         }
@@ -3397,6 +3434,8 @@ window.defaultClassName = "未导入名单";
       htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
       htmlDoc = htmlDoc.replace(/<script\b[^>]*id=["']engine-xlsx-lib["'][^>]*>[\s\S]*?<\/script>/gi, '');
       htmlDoc = htmlDoc.replace(/<script\b[^>]*tesseract[^>]*>[\s\S]*?<\/script>/gi, '');
+      htmlDoc = htmlDoc.replace(/<script\b[^>]*gsap[^>]*>[\s\S]*?<\/script>/gi, '');
+      htmlDoc = htmlDoc.replace(/\n{3,}/g, '\n\n');
 
       const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);

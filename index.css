@@ -106,6 +106,25 @@ html, body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
 .hidden {
   display: none !important;
 }
@@ -120,7 +139,7 @@ html, body {
     radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.04) 0%, transparent 55%),
     radial-gradient(circle at 85% 100%, rgba(5, 150, 105, 0.03) 0%, transparent 50%),
     radial-gradient(circle at 15% 100%, rgba(217, 119, 6, 0.02) 0%, transparent 50%),
-    #0a0e17;
+    var(--bg-primary);
 }
 
 #confetti-canvas {
