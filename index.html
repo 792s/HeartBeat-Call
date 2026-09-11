@@ -331,27 +331,53 @@
         <!-- 页签 3：图片文字识别 (OCR) -->
         <div id="import-panel-ocr" class="hidden">
           <input type="file" id="file-input-ocr" accept="image/*" style="display:none;">
+          
           <div class="ocr-dropzone" id="ocr-dropzone-area">
             <div class="dropzone-icon">
-              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6">
+              <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                 <circle cx="8.5" cy="8.5" r="1.5"/>
                 <polyline points="21 15 16 10 5 21"/>
               </svg>
             </div>
-            <h3 class="dropzone-title">点击上传或拖拽花名册图片至此</h3>
-            <p class="dropzone-desc">支持纸质花名册拍照、电脑或手机屏幕截图（也可在当前页面直接按 Ctrl+V 粘贴图片）</p>
+            <h3 class="dropzone-title">点击选择或拖放花名册照片 / 截图至此</h3>
+            <p class="dropzone-desc">支持纸质花名册拍照、电脑或手机屏幕截图（也可在弹窗打开时按 Ctrl+V 直接粘贴图片）</p>
           </div>
 
-          <!-- OCR 识别进度条 -->
-          <div id="ocr-status-container" class="ocr-status-box" style="display:none;">
-            <div class="ocr-status-header">
-              <span id="ocr-status-text">正在准备识别...</span>
-              <span id="ocr-status-percent" class="ocr-status-pct">0%</span>
+          <!-- 图片预览与识别进度区 -->
+          <div id="ocr-preview-container" class="ocr-preview-container" style="display:none;">
+            <div class="ocr-thumb-wrap">
+              <img id="ocr-image-preview" class="ocr-thumb-img" alt="花名册预览">
+              <button class="btn btn-glass btn-xs ocr-reupload-btn" id="btn-ocr-reupload">更换图片</button>
             </div>
-            <div class="progress-bar-track" style="height:6px;">
-              <div class="progress-bar-fill" id="ocr-progress-fill" style="width:0%;"></div>
+            <div class="ocr-info-wrap">
+              <div id="ocr-status-container" class="ocr-status-box">
+                <div class="ocr-status-header">
+                  <span id="ocr-status-text">正在准备文字识别...</span>
+                  <span id="ocr-status-percent" class="ocr-status-pct">0%</span>
+                </div>
+                <div class="progress-bar-track" style="height:6px;">
+                  <div class="progress-bar-fill" id="ocr-progress-fill" style="width:0%;"></div>
+                </div>
+              </div>
             </div>
+          </div>
+
+          <!-- 识别到的原始文字与微调区 -->
+          <div id="ocr-raw-container" class="ocr-raw-container" style="display:none;">
+            <div class="ocr-raw-header">
+              <span class="ocr-raw-title">
+                识别提取到的文字
+                <span class="ocr-raw-tip">（若个别字模糊有偏差，可直接在此修改）</span>
+              </span>
+              <button class="btn btn-primary btn-xs" id="btn-reparse-ocr">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                <span>重新提取名单</span>
+              </button>
+            </div>
+            <textarea id="ocr-raw-textarea" class="ocr-raw-textarea" placeholder="识别到的文字将呈现在此..."></textarea>
           </div>
         </div>
 

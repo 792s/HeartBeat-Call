@@ -1045,12 +1045,60 @@ html, body {
   margin-top: 12px;
 }
 
-.ocr-status-box {
+/* 图片预览及进度条 */
+.ocr-preview-container {
+  display: flex;
+  gap: 16px;
+  align-items: center;
   margin-top: 14px;
-  padding: 14px;
+  padding: 12px;
   background: var(--bg-tertiary);
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--card-border);
+}
+
+.ocr-thumb-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ocr-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ocr-reupload-btn {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  white-space: nowrap;
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.ocr-info-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ocr-status-box {
+  padding: 8px 0;
 }
 
 .ocr-status-header {
@@ -1064,6 +1112,54 @@ html, body {
 .ocr-status-pct {
   font-weight: 700;
   color: var(--accent-primary);
+}
+
+/* 识别提取到的原始文本与微调区 */
+.ocr-raw-container {
+  margin-top: 14px;
+  background: var(--bg-tertiary);
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  padding: 14px;
+}
+
+.ocr-raw-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ocr-raw-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ocr-raw-tip {
+  font-size: 0.75rem;
+  font-weight: normal;
+  color: var(--text-secondary);
+}
+
+.ocr-raw-textarea {
+  width: 100%;
+  height: 90px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  padding: 8px 12px;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.ocr-raw-textarea:focus {
+  border-color: var(--accent-primary);
 }
 
 /* 预览与选择容器 */

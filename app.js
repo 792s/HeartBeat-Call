@@ -197,9 +197,15 @@
   }
 
   function loadState() {
+    // 0. 优先检查内嵌导出的班级种子数据 (离线单文件运行无需依赖任何外部存储)
+    let initialData = null;
+    if (typeof window.__INITIAL_CLASS_DATA__ === 'object' && window.__INITIAL_CLASS_DATA__ !== null) {
+      initialData = window.__INITIAL_CLASS_DATA__;
+    }
+
     // 读取持久化主题
     try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      const savedTheme = (initialData && initialData.theme) || localStorage.getItem(THEME_STORAGE_KEY);
       if (savedTheme) {
         applyTheme(savedTheme);
       } else {
@@ -210,6 +216,28 @@
     }
 
     try {
+      if (initialData && initialData.students && initialData.students.length > 0) {
+        currentStudents = initialData.students.map(s => ({
+          name: s.name,
+          pickCount: s.pickCount || 0,
+          isLeave: !!s.isLeave
+        }));
+        pickHistory = initialData.history || [];
+        noRepeat = !!initialData.noRepeat;
+        isRosterLocked = !!initialData.isRosterLocked;
+        hideSidebar = !!initialData.hideSidebar;
+        const savedName = initialData.className || '授课班级';
+        document.getElementById('current-class-name').textContent = savedName;
+        document.getElementById('hero-name-text').textContent = '准备就绪 · 点击点名';
+        syncNoRepeatUI();
+        syncSidebarUI();
+        syncUndoButtonUI();
+        renderStudentMatrix();
+        updateDashboardStats();
+        syncLockStateUI();
+        return;
+      }
+
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const data = JSON.parse(raw);
@@ -676,29 +704,37 @@
     '最高分', '最低分', '平均分', '平均总分', '最高总分', '最低总分', '总计', '合计', '小计',
     '及格率', '优秀率', '及格人数', '优秀人数', '中位数', '标准差', '方差', '满分', '赋分',
     '成绩', '总分', '总成绩', '排名', '班级排名', '年级排名', '名次', '对比', '进退步',
-    '语文', '数学', '英语', '外语', '物理', '化学', '生物', '政治', '历史', '地理', '体育', '道法', '综合',
+    '语文', '数学', '英语', '外语', '物理', '化学', '生物', '政治', '历史', '地理', '体育', '美术', '音乐', '信息', '道法', '综合',
     '男', '女', '男生', '女生', '性别', '备注', '说明', '缺考', '请假', '未考', '缓考', '免考',
     '班级', '座位号', '考场', '准考证号', '学校', '年级', '准考证', '得分', '扣分', '折算',
     '班主任', '教师', '授课', '课程', '日期', '时间', '星期', '状态', '考勤', '出勤', '签到',
-    '花名册', '名单', '人数', '统计', '分析', '报告', '第一名', '第二名', '第三名'
+    '花名册', '名单', '人数', '统计', '分析', '报告', '第一名', '第二名', '第三名',
+    '班长', '副班长', '团支书', '支书', '学委', '学习委员', '体委', '体育委员', '文娱委员', '文艺委员',
+    '劳动委员', '纪律委员', '生活委员', '宣传委员', '心理委员', '课代表', '科代表', '组长', '组员',
+    '值日生', '普通学生', '借读生', '走读生', '住宿生', '团员', '党员', '少先队员',
+    '在籍', '在校', '休学', '转出', '转入', '退学', '毕业', '借读', '迟到', '早退', '旷课', '职务', '职位', '身份',
+    '高一', '高二', '高三', '初一', '初二', '初三', '大一', '大二', '大三', '大四',
+    '一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '七年级', '八年级', '九年级',
+    '一班', '二班', '三班', '四班', '五班', '六班', '七班', '八班', '九班', '十班',
+    '月考', '期中', '期末', '考试', '测试', '阶段', '测验', '模拟', '联考', '总评', '无'
   ]);
 
   function normalizeCellToName(cell) {
     if (cell === null || cell === undefined) return '';
     let s = String(cell).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
     if (!s) return '';
-    // 1. 移除括号内任何附加说明：(班长)、（课代表）、[请假]、【借读】等
+    // 1. 规范化少数民族名字点号
+    s = s.replace(/([\u4e00-\u9fa5])\s*[•\.\*·・]\s*([\u4e00-\u9fa5])/g, '$1·$2');
+    // 2. 移除括号内任何附加说明：(班长)、（课代表）、[请假]、【借读】等
     s = s.replace(/[\(\（\[\【\{][^\)\）\]\】\}]*[\)\）\]\】\}]/g, ' ');
-    // 2. 移除尾部的身份/职务/状态后缀，例如 "-数学课代表"、"-班长"、" 班长"、"/组长"
-    s = s.replace(/[-_/:：\s]+(第[一二三四五六七八九十\d]组)?(语文|数学|英语|外语|物理|化学|生物|政治|历史|地理|体育|美术|音乐|信息|道法|综合)?(课代表|科代表|组长|委员|副班长|班长|学委|体委|团支书|值日生|请假|借读|缺席|男生|女生|男|女)$/g, '');
-    // 3. 移除开头的数字编号或序号前缀："1."、"01、"、"1-"、"(1)"、"第1名"、"No.1"
+    // 3. 移除尾部的身份/职务/状态后缀，例如 "-数学课代表"、"-班长"、" 班长"、"/组长"
+    s = s.replace(/[-_/:：\s]+(第[一二三四五六七八九十\d]组)?(语文|数学|英语|外语|物理|化学|生物|政治|历史|地理|体育|美术|音乐|信息|道法|综合)?(课代表|科代表|组长|委员|副班长|班长|学委|体委|团支书|值日生|请假|借读|缺席|男生|女生|男|女|无)$/g, '');
+    // 4. 移除开头的数字编号或序号前缀："1."、"01、"、"1-"、"(1)"、"第1名"、"No.1"
     s = s.replace(/^(\d+[\.\、\-\_\:\：\s\)\]\】]+|[①②③④⑤⑥⑦⑧⑨⑩\(\（\[\【]\d+[\)\）\]\】\.\、\-\s]*|第?\d+[名号个]?[\.\、\:\：\s]*)/g, '');
-    // 4. 将少数民族名字常见的分隔符统一为标准间隔号 "·"
-    s = s.replace(/[•\.]/g, '·');
-    // 5. 剔除前后及多余空格
+    // 5. 剔除除居中点外的多余空格
     s = s.replace(/[\s\u3000\u00A0]+/g, '');
-    // 6. 去除纯数字与多余符号
-    s = s.replace(/[\d\+\-\.\、\)\）\]\】\:\：\_]+/g, '');
+    // 6. 去除纯数字与多余标点
+    s = s.replace(/[\d\+\-\、\)\）\]\】\:\：\_]+/g, '');
     s = s.replace(/[,，。;；/\\|!！?？~～'\"“”‘’]/g, '');
     return s.trim();
   }
@@ -707,7 +743,7 @@
     const s = normalizeCellToName(raw);
     if (!s || s.length < 2 || s.length > 12) return false;
     if (NON_STUDENT_LABELS.has(s)) return false;
-    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表)/.test(s)) return false;
+    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注)/.test(s)) return false;
     // 纯中文名字 (2-5字)，或带间隔号的少数民族名字 (2-12字，如 买买提·艾山)
     if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})?$/.test(s)) return true;
     // 英文拼音名字 (如 Alice Smith, Li Ming)
@@ -715,6 +751,7 @@
     return false;
   }
 
+  // --- 智能多列深度 Excel 表格解析器 ---
   function parseRows(rows) {
     if (!rows || rows.length === 0) return [];
     const seen = new Set();
@@ -723,66 +760,77 @@
     const maxCols = rows.reduce((max, r) => Array.isArray(r) ? Math.max(max, r.length) : max, 0);
     if (maxCols === 0) return [];
 
-    // 优先检查前几行是否存在显式表头（如"姓名"、"学生姓名"、"名字"）
-    let headerCol = -1;
-    for (let r = 0; r < Math.min(5, rows.length); r++) {
+    // 1. 扫描前 25 行所有显式包含"姓名"的列 (支持男女分列或多组并列名册)
+    const headerCols = new Set();
+    const searchLimit = Math.min(25, rows.length);
+
+    for (let r = 0; r < searchLimit; r++) {
       const row = rows[r];
       if (!Array.isArray(row)) continue;
       for (let c = 0; c < row.length; c++) {
         const cellText = String(row[c] || '').replace(/[\s\u3000\u00A0]+/g, '');
-        if (/^(姓名|学生姓名|考生姓名|名字|学生|student|name)$/i.test(cellText)) {
-          headerCol = c;
-          break;
+        if (/^(姓名|学生姓名|考生姓名|名字|学生|被提问人|学员姓名|学员|name|student)$/i.test(cellText)) {
+          headerCols.add(c);
         }
       }
-      if (headerCol !== -1) break;
     }
 
-    if (headerCol !== -1) {
+    if (headerCols.size > 0) {
       rows.forEach(row => {
-        if (!Array.isArray(row) || row[headerCol] === undefined) return;
-        const clean = normalizeCellToName(row[headerCol]);
-        if (isRealStudentName(clean) && !seen.has(clean)) {
-          seen.add(clean);
-          names.push(clean);
-        }
+        if (!Array.isArray(row)) return;
+        headerCols.forEach(colIdx => {
+          if (row[colIdx] !== undefined) {
+            const clean = normalizeCellToName(row[colIdx]);
+            if (isRealStudentName(clean) && !seen.has(clean)) {
+              seen.add(clean);
+              names.push(clean);
+            }
+          }
+        });
       });
-      if (names.length > 0) return names;
+      if (names.length >= 2) return names;
     }
 
-    // 若无显式表头，根据每列中符合学生姓名特征的数量评分
+    // 2. 无表头时打分评估每一列
     const colScores = new Array(maxCols).fill(0);
+    const colTotal = new Array(maxCols).fill(0);
     rows.forEach(row => {
       if (!Array.isArray(row)) return;
       row.forEach((cell, c) => {
-        if (isRealStudentName(cell)) {
-          colScores[c]++;
+        if (cell !== null && cell !== undefined && String(cell).trim() !== '') {
+          colTotal[c]++;
+          if (isRealStudentName(cell)) {
+            colScores[c]++;
+          }
         }
       });
     });
 
-    let bestCol = -1;
-    let maxScore = 0;
+    // 找出得分最高的一批纯姓名列 (人名命中率 >= 35%)
+    const candidateCols = [];
     colScores.forEach((score, c) => {
-      if (score > maxScore) {
-        maxScore = score;
-        bestCol = c;
+      if (score >= 2 && score / (colTotal[c] || 1) >= 0.35) {
+        candidateCols.push(c);
       }
     });
 
-    if (bestCol !== -1 && maxScore > 0) {
+    if (candidateCols.length > 0) {
       rows.forEach(row => {
-        if (!Array.isArray(row) || row[bestCol] === undefined) return;
-        const clean = normalizeCellToName(row[bestCol]);
-        if (isRealStudentName(clean) && !seen.has(clean)) {
-          seen.add(clean);
-          names.push(clean);
-        }
+        if (!Array.isArray(row)) return;
+        candidateCols.forEach(colIdx => {
+          if (row[colIdx] !== undefined) {
+            const clean = normalizeCellToName(row[colIdx]);
+            if (isRealStudentName(clean) && !seen.has(clean)) {
+              seen.add(clean);
+              names.push(clean);
+            }
+          }
+        });
       });
-      return names;
+      if (names.length >= 2) return names;
     }
 
-    // 兜底：全表扫描提取
+    // 3. 兜底扫描全表
     rows.forEach(row => {
       if (!Array.isArray(row)) return;
       row.forEach(cell => {
@@ -797,6 +845,7 @@
     return names;
   }
 
+  // --- 智能文本分词解析 (用于粘贴名单) ---
   function smartCleanText(text) {
     if (!text) return [];
     // 按照换行、各类逗号、顿号、分号、斜杠、竖线及空格切分
@@ -819,13 +868,35 @@
     return names;
   }
 
-  // --- 文件导入读取 ---
+  // --- CSV / TXT 编码自动识别 (GBK / UTF-8 无缝自适应) ---
+  function readTextFileWithEncoding(file, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const buffer = e.target.result;
+      let text = '';
+      try {
+        const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
+        text = utf8Decoder.decode(buffer);
+      } catch (err) {
+        try {
+          const gbkDecoder = new TextDecoder('gbk');
+          text = gbkDecoder.decode(buffer);
+        } catch (err2) {
+          text = new TextDecoder().decode(buffer);
+        }
+      }
+      callback(text);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // --- 文件导入读取 (Excel / CSV / TXT 100% 本地极速读取) ---
   function handleFileImport(file) {
     if (!file) return;
     const name = file.name;
     const ext = name.substring(name.lastIndexOf('.')).toLowerCase();
 
-    if ((ext === '.xlsx' || ext === '.xls') && typeof XLSX !== 'undefined') {
+    if ((ext === '.xlsx' || ext === '.xls' || ext === '.csv') && typeof XLSX !== 'undefined') {
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
@@ -840,23 +911,156 @@
               bestNames = parsed;
             }
           });
-          showImportPreview(bestNames);
+          if (bestNames.length > 0) {
+            showImportPreview(bestNames);
+            showToast(`已成功从表格解析出 ${bestNames.length} 位同学`, 'info', 2500);
+          } else {
+            showToast('未能在表格中识别到符合规范的学生姓名列', 'warning');
+          }
         } catch (err) {
-          showToast('Excel 表格解析失败，请检查格式', 'warning');
+          console.error(err);
+          showToast('表格文件解析异常，建议复制名单并使用【粘贴名单文本】', 'warning');
         }
       };
       reader.readAsArrayBuffer(file);
     } else {
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const parsed = smartCleanText(e.target.result);
-        showImportPreview(parsed);
-      };
-      reader.readAsText(file, 'UTF-8');
+      // CSV 或 TXT 纯文本导入，采用 GBK/UTF-8 自动识别
+      readTextFileWithEncoding(file, (text) => {
+        const parsed = smartCleanText(text);
+        if (parsed.length > 0) {
+          showImportPreview(parsed);
+          showToast(`已成功从文本导入 ${parsed.length} 位同学`, 'info', 2500);
+        } else {
+          showToast('未能从文件中识别到有效学生姓名', 'warning');
+        }
+      });
     }
   }
 
-  // --- 图片文字 OCR 解析 (Tesseract.js) ---
+  // --- 图像预处理增强 (灰度化、对比度动态拉伸，大幅提升花名册照片识别率) ---
+  function preprocessImageForOcr(imageSource) {
+    const canvas = document.createElement('canvas');
+    let width = imageSource.naturalWidth || imageSource.width || 800;
+    let height = imageSource.naturalHeight || imageSource.height || 600;
+
+    // 最佳 OCR 分辨率缩放 (长边限制在 1600~2400 像素之间)
+    const maxDim = 2400;
+    const minDim = 1200;
+    let scale = 1;
+    const currentMax = Math.max(width, height);
+    if (currentMax > maxDim) {
+      scale = maxDim / currentMax;
+    } else if (currentMax < minDim && currentMax > 0) {
+      scale = Math.min(2.0, minDim / currentMax);
+    }
+
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(imageSource, 0, 0, canvas.width, canvas.height);
+
+    try {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+
+      // 统计灰度极值
+      let minGray = 255;
+      let maxGray = 0;
+      const grays = new Uint8Array(data.length / 4);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const g = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) | 0;
+        grays[i / 4] = g;
+        if (g < minGray) minGray = g;
+        if (g > maxGray) maxGray = g;
+      }
+
+      // 对比度动态拉伸
+      const range = maxGray - minGray;
+      if (range > 25) {
+        for (let i = 0; i < data.length; i += 4) {
+          const g = grays[i / 4];
+          const stretched = Math.min(255, Math.max(0, ((g - minGray) / range) * 255));
+          // 强化黑白对比 (使纸张底色更白，字迹更黑)
+          const finalVal = stretched < 145 ? (stretched * 0.5) | 0 : Math.min(255, (stretched * 1.15) | 0);
+          data[i] = finalVal;
+          data[i + 1] = finalVal;
+          data[i + 2] = finalVal;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+    } catch (e) {
+      console.warn('Canvas preprocess skipped:', e);
+    }
+
+    return canvas;
+  }
+
+  // --- OCR 花名册深度文本重构与清洗 (解决汉字间空格断字、过滤表头及杂质) ---
+  function parseOcrRosterText(rawText) {
+    if (!rawText) return [];
+
+    let text = rawText
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/[|丨!¡_—\#\$\^\~`]/g, ' ');
+
+    const lines = text.split(/\r?\n/);
+    const candidates = [];
+    const seen = new Set();
+
+    function addCandidate(name) {
+      const clean = normalizeCellToName(name);
+      if (isRealStudentName(clean) && !seen.has(clean)) {
+        seen.add(clean);
+        candidates.push(clean);
+      }
+    }
+
+    lines.forEach(rawLine => {
+      let line = rawLine.trim();
+      if (!line) return;
+
+      // 1. 过滤花名册总标题与纯表头行
+      if (/(花名册|成绩单|座次表|座位表|学生表|考勤表|登记表|点名册)/.test(line) && line.length > 4) return;
+      if (/(序号|学号|姓名|性别|职务|备注|成绩|排名|考号|考场)/.test(line) && !/\d{2,}/.test(line)) return;
+
+      // 2. 规范化少数民族居中点 (在标点清洗之前处理)
+      line = line.replace(/([\u4e00-\u9fa5])\s*[•\.\*·・]\s*([\u4e00-\u9fa5])/g, '$1·$2');
+
+      // 3. 剔除行首序号前缀（如 "1 "、"2. "、"3 ，"、"07、"）
+      line = line.replace(/^[\d\s\.\、\，\,\。\:\：\-\—\~\*\?？\!！\'\"“”‘’了\(\)\[\]\{\}]+/, '');
+
+      // 4. 剔除行尾的性别或多余状态词 (如 " 男 班长"、" 女 语文课代表"、" 男 无"、"男无")
+      line = line.replace(/[\s\t]*(男|女|男生|女生)[\s\t]*(无|请假|缺考|班长|课代表|组长|学委|体委)?(.*)$/, '');
+
+      // 5. 将大间距替换为制表符（应对多列并排排版）
+      line = line.replace(/\s{2,}/g, '\t');
+      const segs = line.split('\t');
+
+      segs.forEach(seg => {
+        // 重构被 Tesseract 误切分的单字间空格："张 三" -> "张三"
+        let cleanSeg = seg.replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2');
+        cleanSeg = cleanSeg.replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2');
+
+        // 剔除前后残余符号
+        cleanSeg = cleanSeg.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, '').replace(/[^\u4e00-\u9fa5A-Za-z]+$/, '');
+        addCandidate(cleanSeg);
+      });
+    });
+
+    // 若按行解析未提取到结果，则按连续文字片段进行兜底匹配
+    if (candidates.length === 0) {
+      // 整体重合汉字间空格
+      let mergedText = text.replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2');
+      mergedText = mergedText.replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2');
+      const fallbackTokens = mergedText.split(/[\r\n,，、;；/\\|\t\s]+/);
+      fallbackTokens.forEach(t => addCandidate(t));
+    }
+
+    return candidates;
+  }
+
+  // --- 图片文字 OCR 解析 (Tesseract.js 本地极速轻量模型与全流程透明化) ---
   async function handleImageOcr(file) {
     if (!file) return;
     if (isOcrProcessing) {
@@ -864,66 +1068,97 @@
       return;
     }
 
+    const dropzone = document.getElementById('ocr-dropzone-area');
+    const previewContainer = document.getElementById('ocr-preview-container');
+    const imgPreview = document.getElementById('ocr-image-preview');
     const statusBox = document.getElementById('ocr-status-container');
     const statusText = document.getElementById('ocr-status-text');
     const statusPercent = document.getElementById('ocr-status-percent');
     const progressFill = document.getElementById('ocr-progress-fill');
+    const rawContainer = document.getElementById('ocr-raw-container');
+    const rawTextarea = document.getElementById('ocr-raw-textarea');
 
+    // 显示图片预览缩略图
+    const objectUrl = URL.createObjectURL(file);
+    if (imgPreview) imgPreview.src = objectUrl;
+    if (dropzone) dropzone.style.display = 'none';
+    if (previewContainer) previewContainer.style.display = 'flex';
     if (statusBox) statusBox.style.display = 'block';
-    if (statusText) statusText.textContent = '正在初始化 OCR 识别核心...';
+    if (statusText) statusText.textContent = '正在准备文字识别引擎...';
     if (statusPercent) statusPercent.textContent = '0%';
     if (progressFill) progressFill.style.width = '0%';
 
     if (typeof Tesseract === 'undefined') {
       if (statusBox) statusBox.style.display = 'none';
-      showToast('图片识别核心未就绪（需联网初次加载），建议直接使用【粘贴名单文本】', 'warning', 4000);
+      if (rawContainer) rawContainer.style.display = 'block';
+      showToast('图片文字识别组件未加载（初次使用需联网加载轻量字典），可直接在下方文本框输入名单', 'warning', 4500);
       return;
     }
 
     isOcrProcessing = true;
 
     try {
-      const { data: { text } } = await Tesseract.recognize(
-        file,
-        'chi_sim+eng',
-        {
-          logger: m => {
-            if (m.status === 'recognizing text') {
-              const pct = Math.round((m.progress || 0) * 100);
-              if (statusText) statusText.textContent = `正在识别花名册文字 (${pct}%)...`;
-              if (statusPercent) statusPercent.textContent = `${pct}%`;
-              if (progressFill) progressFill.style.width = `${pct}%`;
-            } else if (m.status === 'loading tesseract core') {
-              if (statusText) statusText.textContent = '正在加载文字识别引擎...';
-            } else if (m.status === 'loading language traineddata') {
-              if (statusText) statusText.textContent = '正在加载语言文字字典...';
-            }
+      // 1. 先将图片载入并执行增强预处理
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+
+      if (statusText) statusText.textContent = '正在优化图片对比度与清晰度...';
+      const enhancedCanvas = preprocessImageForOcr(img);
+
+      if (statusText) statusText.textContent = '正在加载中文识别核心...';
+
+      // 2. 使用高速 1.7MB 极速模型字典
+      const worker = await Tesseract.createWorker('chi_sim', 1, {
+        langPath: 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast',
+        gzip: true,
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            const pct = Math.round((m.progress || 0) * 100);
+            if (statusText) statusText.textContent = `正在逐行精准扫描文字 (${pct}%)...`;
+            if (statusPercent) statusPercent.textContent = `${pct}%`;
+            if (progressFill) progressFill.style.width = `${pct}%`;
+          } else if (m.status === 'loading language traineddata') {
+            if (statusText) statusText.textContent = '正在初始化语言文字字典...';
           }
         }
-      );
+      });
 
-      if (statusText) statusText.textContent = '文字识别完成，正在提取姓名...';
+      const res = await worker.recognize(enhancedCanvas);
+      await worker.terminate();
+
+      const text = res.data.text || '';
+
+      if (statusText) statusText.textContent = '识别完成，已提取名单！';
       if (statusPercent) statusPercent.textContent = '100%';
       if (progressFill) progressFill.style.width = '100%';
 
-      const extracted = smartCleanText(text);
+      // 3. 将识别到的原始文字填充到文本框，彻底消除“黑盒”感，让用户随时核对修改
+      if (rawTextarea) rawTextarea.value = text.trim();
+      if (rawContainer) rawContainer.style.display = 'block';
+
+      // 4. 解析学生名单
+      const extracted = parseOcrRosterText(text);
 
       setTimeout(() => {
-        if (statusBox) statusBox.style.display = 'none';
         isOcrProcessing = false;
         if (extracted && extracted.length > 0) {
           showImportPreview(extracted);
-          showToast(`已从图片中成功提取 ${extracted.length} 位同学姓名`, 'success', 3500);
+          showToast(`已从图片中成功提取 ${extracted.length} 位同学`, 'success', 3500);
         } else {
-          showToast('未能从图片中提取到有效学生姓名，可尝试更清晰的图片或直接粘贴文字', 'warning', 4000);
+          showToast('已提取图片文字，但未能自动匹配到标准姓名。请在上方文本框中核对后点击【重新提取】', 'warning', 4500);
         }
-      }, 500);
+      }, 400);
 
     } catch (err) {
       console.error('OCR Error:', err);
       isOcrProcessing = false;
-      if (statusBox) statusBox.style.display = 'none';
-      showToast('图片识别遇到异常，建议切换至【粘贴名单文本】', 'warning', 4000);
+      if (statusText) statusText.textContent = '识别遇到异常';
+      if (rawContainer) rawContainer.style.display = 'block';
+      showToast('图片识别遇到异常，可在上方文本框直接输入或粘贴名单', 'warning', 4000);
     }
   }
 
@@ -1288,6 +1523,35 @@
       });
     }
 
+    // 更换图片按钮
+    const btnOcrReupload = document.getElementById('btn-ocr-reupload');
+    if (btnOcrReupload && ocrFileInput) {
+      btnOcrReupload.addEventListener('click', () => {
+        ocrFileInput.click();
+      });
+    }
+
+    // 重新从 OCR 原始文本框解析
+    const btnReparseOcr = document.getElementById('btn-reparse-ocr');
+    if (btnReparseOcr) {
+      btnReparseOcr.addEventListener('click', () => {
+        const rawEl = document.getElementById('ocr-raw-textarea');
+        if (!rawEl) return;
+        const text = rawEl.value.trim();
+        if (!text) {
+          showToast('请先输入或粘贴花名册文字', 'warning');
+          return;
+        }
+        const parsed = parseOcrRosterText(text);
+        if (parsed && parsed.length > 0) {
+          showImportPreview(parsed);
+          showToast(`已重新提取出 ${parsed.length} 位同学`, 'success', 2500);
+        } else {
+          showToast('未能从文本中提取到有效学生姓名，请核对文字', 'warning', 3000);
+        }
+      });
+    }
+
     // 监听剪贴板图片粘贴 (Ctrl + V 直接识别花名册截图)
     window.addEventListener('paste', (e) => {
       const modalImport = document.getElementById('modal-import');
@@ -1397,20 +1661,19 @@
       // 构建自注入种子数据脚本
       const seedScript = `
 <script id="embedded-class-data">
-  (function() {
-    try {
-      const defaultData = {
-        students: ${JSON.stringify(studentData)},
-        history: [],
-        noRepeat: false,
-        isRosterLocked: false,
-        hideSidebar: false,
-        className: ${JSON.stringify(className)}
-      };
-      localStorage.setItem('CLASS_RANDOM_PICKER_DASHBOARD_V2', JSON.stringify(defaultData));
-      localStorage.setItem('CLASS_RANDOM_PICKER_THEME', ${JSON.stringify(currentTheme)});
-    } catch(e) {}
-  })();
+  window.__INITIAL_CLASS_DATA__ = {
+    students: ${JSON.stringify(studentData)},
+    history: [],
+    noRepeat: false,
+    isRosterLocked: false,
+    hideSidebar: false,
+    className: ${JSON.stringify(className)},
+    theme: ${JSON.stringify(currentTheme)}
+  };
+  try {
+    localStorage.setItem('CLASS_RANDOM_PICKER_DASHBOARD_V2', JSON.stringify(window.__INITIAL_CLASS_DATA__));
+    localStorage.setItem('CLASS_RANDOM_PICKER_THEME', ${JSON.stringify(currentTheme)});
+  } catch(e) {}
 <\/script>`;
 
       let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;

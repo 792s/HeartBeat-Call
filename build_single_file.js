@@ -24,22 +24,27 @@ const cleanJs = `${stripComments(studentsJs)}\n${stripComments(appJs)}`;
 // Strip all HTML comments from index.html
 let cleanHtml = rawHtml.replace(/<!--[\s\S]*?-->/g, '');
 
-// Embed CSS
+// Embed CSS safely using replacer function
 cleanHtml = cleanHtml.replace(
   '<link rel="stylesheet" href="index.css">',
-  `<style>\n${cleanCss}\n</style>`
+  () => `<style>\n${cleanCss}\n</style>`
 );
 
-// Embed JS
-cleanHtml = cleanHtml.replace(
-  '<script src="students.js"></script>\n  <script src="app.js"></script>',
-  `<script>\n${cleanJs}\n</script>`
-);
+// Embed local XLSX library for 100% offline Excel parsing
+const localXlsxPath = path.join('D:', 'web_client', 'node_modules', 'xlsx', 'dist', 'xlsx.full.min.js');
+if (fs.existsSync(localXlsxPath)) {
+  const xlsxCode = fs.readFileSync(localXlsxPath, 'utf8');
+  cleanHtml = cleanHtml.replace(
+    '<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>',
+    () => `<script>\n${xlsxCode}\n</script>`
+  );
+  console.log('Inlined local xlsx.full.min.js successfully');
+}
 
-// Fallback replace if newline format differs
+// Embed JS safely using replacer function
 cleanHtml = cleanHtml.replace(
   /<script src="students\.js"><\/script>[\r\n\s]*<script src="app\.js"><\/script>/,
-  `<script>\n${cleanJs}\n</script>`
+  () => `<script>\n${cleanJs}\n</script>`
 );
 
 const outNameCn = '点名.html';
