@@ -1,18 +1,12 @@
 /**
  * ============================================================================
- * 课堂互动空间 Pro - 前端交互引擎 (app.js)
- * Designed & Created by shen
+ * 课堂点名系统 - 前端核心交互引擎 (app.js)
+ * 纯净教育版 · 双模架构 · 智能识别 · OCR图片解析
  * ============================================================================
  */
 
 (function () {
   'use strict';
-
-  console.log(
-    '%c [System Boot] %c Kernel: Shen-Engine v2.6 | Audio: WebAudio | Render: GSAP Core ',
-    'background:#0f172a;color:#06b6d4;font-weight:bold;padding:3px 6px;border-radius:3px 0 0 3px;',
-    'background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:0 3px 3px 0;'
-  );
 
   // --- 速度控制曲线配置 ---
   const SPEED_PRESETS = {
@@ -21,20 +15,25 @@
     fast:   { totalSteps: 20, baseInterval: 45,  decelStep: 14 }
   };
 
+  const STORAGE_KEY = 'CLASS_RANDOM_PICKER_DASHBOARD_V2';
+  const THEME_STORAGE_KEY = 'CLASS_RANDOM_PICKER_THEME';
+
   let currentStudents = []; // 当前名单列表 { name, pickCount, isLeave }
   let pickHistory = [];     // 历史提问流水 [{ name, time }]
   let isSpinning = false;
   let audioEnabled = true;
   let speedMode = 'normal';
-  let noRepeat = false;     // 是否开启不重复提问
-  let isRosterLocked = false; // 是否开启隐形纯净授课锁定模式
-  let drawCount = 1;        // 提问人数 (1人/2人/4人)
+  let noRepeat = false;     // 是否开启轮流抽选 (不重复)
+  let isRosterLocked = false; // 是否开启防误触锁定模式
+  let drawCount = 1;        // 单次抽取人数 (1人/2人/4人)
   let lastPickedNames = []; // 供撤销所用
   let hideSidebar = false;  // 是否隐藏右侧排行榜（大字模式）
+  let currentTheme = 'light'; // 主题：light 或 dark
 
   let audioCtx = null;
+  let isOcrProcessing = false;
 
-  // --- Web Audio 声音合成器 ---
+  // --- Web Audio 纯合成音效 ---
   function initAudio() {
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -85,24 +84,52 @@
     } catch (e) {}
   }
 
-  // --- 吐司系统 ---
+  // --- 吐司提示系统 ---
   function showToast(message, type = 'info', duration = 3000) {
     const container = document.getElementById('toast-container');
+    if (!container) return;
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     toast.innerHTML = `<span>${message}</span>`;
     container.appendChild(toast);
     setTimeout(() => {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateX(30px)';
+      toast.style.transform = 'translateY(-8px)';
       toast.style.transition = 'all 0.25s ease';
       setTimeout(() => toast.remove(), 250);
     }, duration);
   }
 
-  // --- 本地持久化 ---
-  const STORAGE_KEY = 'CLASS_RANDOM_PICKER_DASHBOARD_V2';
+  // --- 主题模式控制 (深色 / 浅色) ---
+  function applyTheme(theme) {
+    currentTheme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+    } catch (e) {}
 
+    const iconMoon = document.getElementById('theme-icon-moon');
+    const iconSun = document.getElementById('theme-icon-sun');
+    const btnToggle = document.getElementById('btn-toggle-theme');
+
+    if (currentTheme === 'dark') {
+      if (iconMoon) iconMoon.style.display = 'none';
+      if (iconSun) iconSun.style.display = 'inline-block';
+      if (btnToggle) btnToggle.title = '切换为浅色模式';
+    } else {
+      if (iconMoon) iconMoon.style.display = 'inline-block';
+      if (iconSun) iconSun.style.display = 'none';
+      if (btnToggle) btnToggle.title = '切换为深色模式';
+    }
+  }
+
+  function toggleTheme() {
+    const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+    applyTheme(nextTheme);
+    showToast(nextTheme === 'dark' ? '已切换为深色模式' : '已切换为浅色模式', 'info', 1500);
+  }
+
+  // --- 状态持久化 ---
   function saveState() {
     try {
       const payload = {
@@ -162,7 +189,7 @@
     if (!btnUndo) return;
     if (lastPickedNames && lastPickedNames.length > 0 && !isSpinning) {
       btnUndo.classList.add('active-ready');
-      btnUndo.title = `撤销对【${lastPickedNames.join('、')}】的本次抽取`;
+      btnUndo.title = `撤销对【${lastPickedNames.join('、')}】的本次记录`;
     } else {
       btnUndo.classList.remove('active-ready');
       btnUndo.title = '当前无点名记录可撤销';
@@ -170,6 +197,18 @@
   }
 
   function loadState() {
+    // 读取持久化主题
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme) {
+        applyTheme(savedTheme);
+      } else {
+        applyTheme('light');
+      }
+    } catch (e) {
+      applyTheme('light');
+    }
+
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -184,16 +223,15 @@
           noRepeat = !!data.noRepeat;
           isRosterLocked = !!data.isRosterLocked;
           hideSidebar = !!data.hideSidebar;
-          if (data.className) {
-            document.getElementById('current-class-name').textContent = data.className;
-          }
-          document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
+          const savedName = data.className || '授课班级';
+          document.getElementById('current-class-name').textContent = savedName;
+          document.getElementById('hero-name-text').textContent = '准备就绪 · 点击点名';
           syncNoRepeatUI();
-          syncLockStateUI();
           syncSidebarUI();
           syncUndoButtonUI();
           renderStudentMatrix();
           updateDashboardStats();
+          syncLockStateUI();
           return;
         }
       }
@@ -207,8 +245,8 @@
     currentStudents = [];
     pickHistory = [];
     lastPickedNames = [];
-    document.getElementById('current-class-name').textContent = '未导入名单';
-    document.getElementById('hero-name-text').textContent = '请点击导入班级名单';
+    document.getElementById('current-class-name').textContent = '未录入名单';
+    document.getElementById('hero-name-text').textContent = '等待录入名单';
     syncSidebarUI();
     syncUndoButtonUI();
     renderStudentMatrix();
@@ -220,6 +258,7 @@
   function syncNoRepeatUI() {
     const btnRep = document.getElementById('mode-repeat');
     const btnNoRep = document.getElementById('mode-norepeat');
+    if (!btnRep || !btnNoRep) return;
     if (noRepeat) {
       btnNoRep.classList.add('active');
       btnRep.classList.remove('active');
@@ -231,7 +270,7 @@
 
   function tryOpenImportModal() {
     if (isRosterLocked) {
-      showToast('当前处于纯净授课防篡改模式，名单修改已被隐藏锁定', 'warning');
+      showToast('当前处于锁定模式，名单修改已被隐藏', 'warning');
       return;
     }
     document.getElementById('modal-import').classList.add('active');
@@ -244,16 +283,16 @@
     if (currentStudents.length === 0) {
       container.innerHTML = `
         <div class="empty-roster-placeholder" id="btn-trigger-import-empty">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 5v14M5 12h14"/>
           </svg>
-          <span>暂无学生名单，点击此处或顶部一键导入</span>
+          <span style="font-weight:700; font-size:0.95rem;">暂无学生名单，点击此处导入</span>
         </div>
       `;
-      // 绑定点击事件触发导入
-      document.getElementById('btn-trigger-import-empty').addEventListener('click', () => {
-        tryOpenImportModal();
-      });
+      const btnEmpty = document.getElementById('btn-trigger-import-empty');
+      if (btnEmpty) {
+        btnEmpty.addEventListener('click', () => tryOpenImportModal());
+      }
       return;
     }
 
@@ -290,7 +329,7 @@
     document.getElementById('stat-total-picks').textContent = totalPicks;
     document.getElementById('stat-unique-picks').textContent = uniquePicked;
     document.getElementById('grid-student-count').textContent = activeTotal;
-    document.getElementById('grid-coverage-text').textContent = `已抽 ${coverage}%`;
+    document.getElementById('grid-coverage-text').textContent = `覆盖 ${coverage}%`;
 
     const elLeave = document.getElementById('grid-leave-text');
     if (elLeave) {
@@ -307,7 +346,7 @@
       elBar.style.width = coverage + '%';
     }
 
-    // 统计提问之王 (仅统计在席同学)
+    // 统计发言最多同学
     let maxS = null;
     activeStudents.forEach(s => {
       if (s.pickCount > 0) {
@@ -316,74 +355,68 @@
     });
     document.getElementById('stat-max-student').textContent = maxS ? `${maxS.name} (${maxS.pickCount}次)` : '-';
 
-    // 渲染 Top 5 排行榜常驻卡片
+    // 渲染 Top 5 排行榜
     const sorted = activeStudents.slice().sort((a, b) => (b.pickCount || 0) - (a.pickCount || 0)).slice(0, 5);
     const topContainer = document.getElementById('top-list-container');
-    const maxCount = sorted[0] && sorted[0].pickCount > 0 ? sorted[0].pickCount : 1;
-
-    if (sorted.length === 0 || sorted[0].pickCount === 0) {
-      topContainer.innerHTML = `<div class="empty-state-text">暂无排行数据</div>`;
-    } else {
-      topContainer.innerHTML = sorted.map((s, i) => `
-        <div class="top-row-item">
-          <span class="rank-num">#${i + 1}</span>
-          <span class="student-name">${s.name}</span>
-          <span class="pick-count">${s.pickCount}次</span>
-          <div class="bar-track">
-            <div class="bar-fill" style="width: ${((s.pickCount || 0) / maxCount) * 100}%;"></div>
+    if (topContainer) {
+      if (sorted.length === 0 || sorted[0].pickCount === 0) {
+        topContainer.innerHTML = `<div class="empty-state-text">暂无发言记录</div>`;
+      } else {
+        topContainer.innerHTML = sorted.map((s, i) => `
+          <div class="rank-item">
+            <span class="badge">${i + 1}</span>
+            <span style="font-weight:700; flex:1; margin-left:8px;">${s.name}</span>
+            <span style="font-weight:800; color:var(--accent-primary);">${s.pickCount}次</span>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
     }
 
-    // 渲染提问日志常驻栏
+    // 渲染点名记录流水
     const logContainer = document.getElementById('history-log-container');
-    const recent = pickHistory.slice(-15).reverse(); // 显示最近15次记录
-
-    if (recent.length === 0) {
-      logContainer.innerHTML = `<div class="empty-state-text">等待互动开始...</div>`;
-    } else {
-      logContainer.innerHTML = recent.map((h, idx) => `
-        <div class="log-row-item">
-          <span>#${pickHistory.length - idx} 选中: <strong class="log-student">${h.name}</strong></span>
-          <span class="log-time">${h.time}</span>
-        </div>
-      `).join('');
-    }
-
-    if (typeof gsap !== 'undefined') {
-      gsap.fromTo('.stat-val', { scale: 1.15 }, { scale: 1, duration: 0.2, ease: 'power1.out' });
+    if (logContainer) {
+      const recent = pickHistory.slice(-15).reverse();
+      if (recent.length === 0) {
+        logContainer.innerHTML = `<div class="empty-state-text">等待开始点名...</div>`;
+      } else {
+        logContainer.innerHTML = recent.map((h, idx) => `
+          <div class="log-item">
+            <span>#${pickHistory.length - idx} <strong>${h.name}</strong></span>
+            <span style="font-size:0.75rem; color:var(--text-muted);">${h.time}</span>
+          </div>
+        `).join('');
+      }
     }
   }
 
   // ============================================================================
-  // 核心全自动物理减速提问算法 ("我就想要随机的，而不是暂停的")
+  // 核心随机点名减速算法
   // ============================================================================
   function startQuantumDraw() {
     if (isSpinning) return;
     if (currentStudents.length === 0) {
-      showToast('请先导入班级学生名单！', 'warning');
+      showToast('请先导入班级学生名单', 'warning');
       tryOpenImportModal();
       return;
     }
 
-    // 筛选在席学生候选池
+    // 筛选在席学生候选池 (跳过请假人员)
     const activeIndices = currentStudents.map((s, i) => (!s.isLeave ? i : -1)).filter(i => i !== -1);
     if (activeIndices.length === 0) {
-      showToast('⚠️ 当前无在席学生（所有人都已被标记为请假）！', 'warning');
+      showToast('当前全员均已标记为请假，无在席学生可抽取', 'warning');
       return;
     }
 
     initAudio();
 
-    // 抽取池构建 (严格跳过请假人员)
+    // 抽取池构建
     let eligibleIndices = [];
     if (noRepeat) {
       currentStudents.forEach((s, idx) => {
         if (!s.isLeave && s.pickCount === 0) eligibleIndices.push(idx);
       });
       if (eligibleIndices.length === 0) {
-        showToast('所有在席同学已完成一轮，已自动开启新一轮！', 'info');
+        showToast('全班同学已完成一轮抽查，已自动开启新一轮', 'info');
         currentStudents.forEach(s => {
           if (!s.isLeave) s.pickCount = 0;
         });
@@ -398,23 +431,21 @@
     const btnStart = document.getElementById('btn-start-draw');
     btnStart.disabled = true;
     btnStart.innerHTML = `
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon spin-icon">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" class="spin-icon">
         <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
       </svg>
-      <span>正在随机选择中...</span>
+      <span>正在抽取中...</span>
     `;
 
     const pill = document.getElementById('stage-status-pill');
     pill.innerHTML = `
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon spin-icon" style="margin-right:4px;">
-        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-      </svg>
-      <span>正在随机选择...</span>
+      <span class="status-dot"></span>
+      <span>正在抽取...</span>
     `;
 
     const elDisplayBox = document.getElementById('name-display-box');
 
-    // 提前在后台算出本次中签结果
+    // 提前计算本次中选结果
     const winners = [];
     const poolCopy = eligibleIndices.slice();
     for (let i = 0; i < drawCount && poolCopy.length > 0; i++) {
@@ -427,14 +458,14 @@
     let elapsed = 0;
     let lastTick = 0;
 
-    // 清空上次扫描高亮
+    // 清空上次高亮
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
 
     function drawTick() {
       elapsed += 16;
       let interval = config.baseInterval;
 
-      // 物理非线性指数阻尼减速
+      // 指数阻尼减速
       if (step >= config.decelStep) {
         const decelRatio = (step - config.decelStep) / (config.totalSteps - config.decelStep);
         interval = config.baseInterval + decelRatio * decelRatio * 350;
@@ -443,7 +474,7 @@
       if (elapsed - lastTick >= interval) {
         lastTick = elapsed;
 
-        // 随机切换显示人名 (严格在在席池中切换)
+        // 随机跳动显示
         let scanIdx;
         if (step >= config.totalSteps - 3 && winners.length === 1) {
           scanIdx = winners[0];
@@ -452,23 +483,22 @@
         }
 
         if (drawCount === 1) {
-          elDisplayBox.innerHTML = `<div class="hero-name-text spinning" id="hero-name-text">${currentStudents[scanIdx].name}</div>`;
+          elDisplayBox.innerHTML = `<div class="hero-name-text" id="hero-name-text">${currentStudents[scanIdx].name}</div>`;
         } else {
-          // 多选跳动
           const temps = [];
           for (let k = 0; k < drawCount; k++) {
             temps.push(currentStudents[eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)]].name);
           }
           elDisplayBox.innerHTML = `
-            <div class="multi-names-container">
-              ${temps.map(n => `<div class="multi-name-box">${n}</div>`).join('')}
+            <div style="display:flex; gap:1.5vw; justify-content:center; align-items:center; flex-wrap:wrap;">
+              ${temps.map(n => `<div style="font-size:clamp(2rem, 3.8vw, 3.2rem); font-weight:900; background:var(--bg-tertiary); border:1px solid var(--card-border); padding:8px 20px; border-radius:12px; color:var(--text-primary);">${n}</div>`).join('')}
             </div>
           `;
         }
 
         playTick();
 
-        // 矩阵高亮激光雷达跟踪
+        // 矩阵高亮联动
         document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
         const cell = document.getElementById(`matrix-cell-${scanIdx}`);
         if (cell) {
@@ -488,7 +518,7 @@
     requestAnimationFrame(drawTick);
   }
 
-  // --- 自动定格与巅峰庆祝动效 ---
+  // --- 抽取定格动效 ---
   function finishQuantumDraw(winnerIndices) {
     const elDisplayBox = document.getElementById('name-display-box');
     const pill = document.getElementById('stage-status-pill');
@@ -506,24 +536,20 @@
     if (winnerIndices.length === 1) {
       const winnerName = currentStudents[winnerIndices[0]].name;
       const count = currentStudents[winnerIndices[0]].pickCount;
-      elDisplayBox.innerHTML = `<div class="hero-name-text winner" id="hero-name-text">${winnerName}</div>`;
+      elDisplayBox.innerHTML = `<div class="hero-name-text highlight-win" id="hero-name-text">${winnerName}</div>`;
       pill.innerHTML = `
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--win-color)" stroke-width="2.5" class="btn-svg-icon" style="margin-right:4px;">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
-        <span>已被选中 · 累计记录 ${count} 次</span>
+        <span class="status-dot" style="background-color:var(--win-color); box-shadow:0 0 6px var(--win-color);"></span>
+        <span style="color:var(--win-color);">已选中 · 累计点名 ${count} 次</span>
       `;
     } else {
       elDisplayBox.innerHTML = `
-        <div class="multi-names-container">
-          ${winnerIndices.map(idx => `<div class="multi-name-box" style="border-color:var(--win-color); background:rgba(16,185,129,0.15);">${currentStudents[idx].name}</div>`).join('')}
+        <div style="display:flex; gap:1.5vw; justify-content:center; align-items:center; flex-wrap:wrap;">
+          ${winnerIndices.map(idx => `<div style="font-size:clamp(2rem, 3.8vw, 3.2rem); font-weight:900; background:var(--win-bg); border:1.5px solid var(--win-border); color:var(--win-color); padding:8px 20px; border-radius:12px;">${currentStudents[idx].name}</div>`).join('')}
         </div>
       `;
       pill.innerHTML = `
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--win-color)" stroke-width="2.5" class="btn-svg-icon" style="margin-right:4px;">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-        </svg>
-        <span>已锁定小组</span>
+        <span class="status-dot" style="background-color:var(--win-color); box-shadow:0 0 6px var(--win-color);"></span>
+        <span style="color:var(--win-color);">已选中组员名单</span>
       `;
     }
 
@@ -534,7 +560,7 @@
       if (cell) {
         cell.classList.add('picked', 'active-scan');
         if (typeof gsap !== 'undefined') {
-          gsap.fromTo(cell, { scale: 1.3 }, { scale: 1, duration: 0.45, ease: 'back.out(2)' });
+          gsap.fromTo(cell, { scale: 1.25 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
         }
       }
     });
@@ -542,18 +568,9 @@
     playWinSound();
     launchConfetti();
 
-    // 教室后排高清晰度聚焦微弹特效
-    const heroCard = document.getElementById('hero-card');
     const heroText = document.getElementById('hero-name-text');
-    if (typeof gsap !== 'undefined') {
-      gsap.fromTo(heroCard, 
-        { boxShadow: '0 20px 50px -10px rgba(5, 150, 105, 0.35)', borderColor: '#10b981' }, 
-        { boxShadow: '0 16px 36px -6px rgba(15, 23, 42, 0.08)', borderColor: '#cbd5e1', duration: 1.5, ease: 'power2.out' }
-      );
-      gsap.fromTo(heroText, 
-        { scale: 1.12 }, 
-        { scale: 1, duration: 0.6, ease: 'back.out(1.8)' }
-      );
+    if (typeof gsap !== 'undefined' && heroText) {
+      gsap.fromTo(heroText, { scale: 1.15 }, { scale: 1, duration: 0.5, ease: 'back.out(1.8)' });
     }
 
     renderStudentMatrix();
@@ -563,26 +580,25 @@
     const btnStart = document.getElementById('btn-start-draw');
     btnStart.disabled = false;
     btnStart.innerHTML = `
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
-        <polygon points="5 3 19 12 5 21 5 3"/>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polygon points="6 3 20 12 6 21 6 3"/>
       </svg>
-      <span>开始抽选</span>
+      <span>开始点名</span>
     `;
     isSpinning = false;
     syncUndoButtonUI();
   }
 
-  // --- 一键撤销上次点名 ---
+  // --- 撤销上一次点名 ---
   function undoLastPick() {
     if (isSpinning || lastPickedNames.length === 0) {
-      showToast('⚠️ 当前无最近记录供撤销', 'warning');
+      showToast('当前无点名记录可撤销', 'warning');
       return;
     }
     lastPickedNames.forEach(name => {
       const s = currentStudents.find(item => item.name === name);
       if (s && s.pickCount > 0) s.pickCount--;
       
-      // 在历史记录中剔除对应的这一笔
       const hIdx = pickHistory.map(h => h.name).lastIndexOf(name);
       if (hIdx !== -1) {
         pickHistory.splice(hIdx, 1);
@@ -590,7 +606,7 @@
     });
 
     const undoneNames = lastPickedNames.join('、');
-    showToast(`↩️ 已撤销对【${undoneNames}】的记录，统计已回滚`, 'success');
+    showToast(`已撤销对【${undoneNames}】的点名记录`, 'info');
     lastPickedNames = [];
     syncUndoButtonUI();
     renderStudentMatrix();
@@ -598,24 +614,25 @@
     saveState();
   }
 
-  // --- 礼花粒子效果 ---
+  // --- 庆祝粒子特效 ---
   function launchConfetti() {
     const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
     const particles = [];
-    const colors = ['#06b6d4', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#ffffff'];
+    const colors = ['#2563eb', '#059669', '#d97706', '#e11d48', '#8b5cf6', '#38bdf8', '#34d399'];
 
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 70; i++) {
       particles.push({
-        x: canvas.width / 2,
-        y: canvas.height / 2,
-        vx: (Math.random() - 0.5) * 20,
-        vy: (Math.random() - 0.75) * 18,
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 200,
+        y: canvas.height * 0.35,
         size: Math.random() * 8 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 16,
+        vy: (Math.random() - 0.8) * 16,
         rotation: Math.random() * 360,
         vRot: (Math.random() - 0.5) * 12,
         alpha: 1
@@ -628,9 +645,9 @@
       particles.forEach(p => {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.45; // 重力
+        p.vy += 0.45;
         p.rotation += p.vRot;
-        p.alpha -= 0.015;
+        p.alpha -= 0.018;
 
         if (p.alpha > 0) {
           alive = true;
@@ -650,7 +667,159 @@
     animate();
   }
 
-  // --- 一键导入数据读取与正则智能清洗 ---
+  // ============================================================================
+  // 名单深度解析引擎 (涵盖 Excel 多列、各类文本格式、图片 OCR 结果)
+  // ============================================================================
+
+  const NON_STUDENT_LABELS = new Set([
+    '学号', '姓名', '学生姓名', '考生姓名', '学生', '名字', '姓名学号', '序号', '考号',
+    '最高分', '最低分', '平均分', '平均总分', '最高总分', '最低总分', '总计', '合计', '小计',
+    '及格率', '优秀率', '及格人数', '优秀人数', '中位数', '标准差', '方差', '满分', '赋分',
+    '成绩', '总分', '总成绩', '排名', '班级排名', '年级排名', '名次', '对比', '进退步',
+    '语文', '数学', '英语', '外语', '物理', '化学', '生物', '政治', '历史', '地理', '体育', '道法', '综合',
+    '男', '女', '男生', '女生', '性别', '备注', '说明', '缺考', '请假', '未考', '缓考', '免考',
+    '班级', '座位号', '考场', '准考证号', '学校', '年级', '准考证', '得分', '扣分', '折算',
+    '班主任', '教师', '授课', '课程', '日期', '时间', '星期', '状态', '考勤', '出勤', '签到',
+    '花名册', '名单', '人数', '统计', '分析', '报告', '第一名', '第二名', '第三名'
+  ]);
+
+  function normalizeCellToName(cell) {
+    if (cell === null || cell === undefined) return '';
+    let s = String(cell).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+    if (!s) return '';
+    // 1. 移除括号内任何附加说明：(班长)、（课代表）、[请假]、【借读】等
+    s = s.replace(/[\(\（\[\【\{][^\)\）\]\】\}]*[\)\）\]\】\}]/g, ' ');
+    // 2. 移除尾部的身份/职务/状态后缀，例如 "-数学课代表"、"-班长"、" 班长"、"/组长"
+    s = s.replace(/[-_/:：\s]+(第[一二三四五六七八九十\d]组)?(语文|数学|英语|外语|物理|化学|生物|政治|历史|地理|体育|美术|音乐|信息|道法|综合)?(课代表|科代表|组长|委员|副班长|班长|学委|体委|团支书|值日生|请假|借读|缺席|男生|女生|男|女)$/g, '');
+    // 3. 移除开头的数字编号或序号前缀："1."、"01、"、"1-"、"(1)"、"第1名"、"No.1"
+    s = s.replace(/^(\d+[\.\、\-\_\:\：\s\)\]\】]+|[①②③④⑤⑥⑦⑧⑨⑩\(\（\[\【]\d+[\)\）\]\】\.\、\-\s]*|第?\d+[名号个]?[\.\、\:\：\s]*)/g, '');
+    // 4. 将少数民族名字常见的分隔符统一为标准间隔号 "·"
+    s = s.replace(/[•\.]/g, '·');
+    // 5. 剔除前后及多余空格
+    s = s.replace(/[\s\u3000\u00A0]+/g, '');
+    // 6. 去除纯数字与多余符号
+    s = s.replace(/[\d\+\-\.\、\)\）\]\】\:\：\_]+/g, '');
+    s = s.replace(/[,，。;；/\\|!！?？~～'\"“”‘’]/g, '');
+    return s.trim();
+  }
+
+  function isRealStudentName(raw) {
+    const s = normalizeCellToName(raw);
+    if (!s || s.length < 2 || s.length > 12) return false;
+    if (NON_STUDENT_LABELS.has(s)) return false;
+    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表)/.test(s)) return false;
+    // 纯中文名字 (2-5字)，或带间隔号的少数民族名字 (2-12字，如 买买提·艾山)
+    if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})?$/.test(s)) return true;
+    // 英文拼音名字 (如 Alice Smith, Li Ming)
+    if (/^[A-Za-z]+(\s[A-Za-z]+)?$/.test(s) && s.length >= 3 && s.length <= 20) return true;
+    return false;
+  }
+
+  function parseRows(rows) {
+    if (!rows || rows.length === 0) return [];
+    const seen = new Set();
+    const names = [];
+
+    const maxCols = rows.reduce((max, r) => Array.isArray(r) ? Math.max(max, r.length) : max, 0);
+    if (maxCols === 0) return [];
+
+    // 优先检查前几行是否存在显式表头（如"姓名"、"学生姓名"、"名字"）
+    let headerCol = -1;
+    for (let r = 0; r < Math.min(5, rows.length); r++) {
+      const row = rows[r];
+      if (!Array.isArray(row)) continue;
+      for (let c = 0; c < row.length; c++) {
+        const cellText = String(row[c] || '').replace(/[\s\u3000\u00A0]+/g, '');
+        if (/^(姓名|学生姓名|考生姓名|名字|学生|student|name)$/i.test(cellText)) {
+          headerCol = c;
+          break;
+        }
+      }
+      if (headerCol !== -1) break;
+    }
+
+    if (headerCol !== -1) {
+      rows.forEach(row => {
+        if (!Array.isArray(row) || row[headerCol] === undefined) return;
+        const clean = normalizeCellToName(row[headerCol]);
+        if (isRealStudentName(clean) && !seen.has(clean)) {
+          seen.add(clean);
+          names.push(clean);
+        }
+      });
+      if (names.length > 0) return names;
+    }
+
+    // 若无显式表头，根据每列中符合学生姓名特征的数量评分
+    const colScores = new Array(maxCols).fill(0);
+    rows.forEach(row => {
+      if (!Array.isArray(row)) return;
+      row.forEach((cell, c) => {
+        if (isRealStudentName(cell)) {
+          colScores[c]++;
+        }
+      });
+    });
+
+    let bestCol = -1;
+    let maxScore = 0;
+    colScores.forEach((score, c) => {
+      if (score > maxScore) {
+        maxScore = score;
+        bestCol = c;
+      }
+    });
+
+    if (bestCol !== -1 && maxScore > 0) {
+      rows.forEach(row => {
+        if (!Array.isArray(row) || row[bestCol] === undefined) return;
+        const clean = normalizeCellToName(row[bestCol]);
+        if (isRealStudentName(clean) && !seen.has(clean)) {
+          seen.add(clean);
+          names.push(clean);
+        }
+      });
+      return names;
+    }
+
+    // 兜底：全表扫描提取
+    rows.forEach(row => {
+      if (!Array.isArray(row)) return;
+      row.forEach(cell => {
+        const clean = normalizeCellToName(cell);
+        if (isRealStudentName(clean) && !seen.has(clean)) {
+          seen.add(clean);
+          names.push(clean);
+        }
+      });
+    });
+
+    return names;
+  }
+
+  function smartCleanText(text) {
+    if (!text) return [];
+    // 按照换行、各类逗号、顿号、分号、斜杠、竖线及空格切分
+    const tokens = text
+      .split(/[\r\n,，、;；/\\|\t\s]+/)
+      .map(t => t.trim())
+      .filter(Boolean);
+
+    const names = [];
+    const seen = new Set();
+
+    tokens.forEach(token => {
+      const n = normalizeCellToName(token);
+      if (isRealStudentName(n) && !seen.has(n)) {
+        seen.add(n);
+        names.push(n);
+      }
+    });
+
+    return names;
+  }
+
+  // --- 文件导入读取 ---
   function handleFileImport(file) {
     if (!file) return;
     const name = file.name;
@@ -673,7 +842,7 @@
           });
           showImportPreview(bestNames);
         } catch (err) {
-          showToast('Excel 表格读取失败，请检查格式', 'warning');
+          showToast('Excel 表格解析失败，请检查格式', 'warning');
         }
       };
       reader.readAsArrayBuffer(file);
@@ -687,119 +856,78 @@
     }
   }
 
-  // 借鉴开源表格识别标准：深度清洗单元格（去除中间空格、序号前缀、备注后缀）
-  function normalizeCellToName(cell) {
-    if (cell === null || cell === undefined) return '';
-    let s = String(cell).trim();
-    // 1. 去除全半角空格及不可见字符 ("张  三" -> "张三")
-    s = s.replace(/[\s\u3000\u00A0]+/g, '');
-    // 2. 去除开头的数字编号及分隔符 ("1.张三", "01张三", "1、张三", "(1)张三" -> "张三")
-    s = s.replace(/^[\d\+\-\.\、\)\）\]\】\:\：\_]+/, '');
-    // 3. 去除尾部的括号备注 ("张三(组长)" -> "张三")
-    s = s.replace(/[\(\（\[\【].*?[\)\）\]\】]$/, '');
-    return s.trim();
-  }
-
-  const NON_STUDENT_LABELS = new Set([
-    '姓名', '学生姓名', '考生姓名', '学生', '名字', '姓名学号', '学号', '序号', '考号',
-    '最高分', '最低分', '平均分', '平均总分', '最高总分', '最低总分', '总计', '合计', '小计',
-    '及格率', '优秀率', '及格人数', '优秀人数', '中位数', '标准差', '方差', '满分', '赋分',
-    '成绩', '总分', '总成绩', '排名', '班级排名', '年级排名', '名次', '对比', '进退步',
-    '语文', '数学', '英语', '物理', '化学', '生物', '政治', '历史', '地理', '体育', '综合',
-    '男', '女', '性别', '备注', '说明', '缺考', '请假', '未考'
-  ]);
-
-  function isRealStudentName(raw) {
-    const s = normalizeCellToName(raw);
-    if (!s || s.length < 2 || s.length > 5) return false;
-    if (NON_STUDENT_LABELS.has(s)) return false;
-    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计)/.test(s)) return false;
-    return /^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,5})?$/.test(s);
-  }
-
-  function parseRows(rows) {
-    if (!rows || rows.length === 0) return [];
-    const seen = new Set();
-    const names = [];
-
-    const maxCols = rows.reduce((max, r) => Array.isArray(r) ? Math.max(max, r.length) : max, 0);
-    const colScores = new Array(maxCols).fill(0);
-
-    rows.forEach(row => {
-      if (!Array.isArray(row)) return;
-      row.forEach((cell, c) => {
-        if (isRealStudentName(cell)) {
-          colScores[c]++;
-        }
-      });
-    });
-
-    let bestCol = -1;
-    let maxScore = 0;
-    colScores.forEach((score, c) => {
-      if (score > maxScore) {
-        maxScore = score;
-        bestCol = c;
-      }
-    });
-
-    const validCols = new Set();
-    colScores.forEach((score, c) => {
-      if (score >= 2 || (c === bestCol && score >= 1)) {
-        validCols.add(c);
-      }
-    });
-
-    if (validCols.size > 0) {
-      rows.forEach(row => {
-        if (!Array.isArray(row)) return;
-        row.forEach((cell, c) => {
-          if (validCols.has(c)) {
-            const clean = normalizeCellToName(cell);
-            if (isRealStudentName(clean) && !seen.has(clean)) {
-              seen.add(clean);
-              names.push(clean);
-            }
-          }
-        });
-      });
-      return names;
+  // --- 图片文字 OCR 解析 (Tesseract.js) ---
+  async function handleImageOcr(file) {
+    if (!file) return;
+    if (isOcrProcessing) {
+      showToast('正在识别图片中，请稍候', 'warning');
+      return;
     }
 
-    rows.forEach(row => {
-      if (!Array.isArray(row)) return;
-      row.forEach(cell => {
-        const clean = normalizeCellToName(cell);
-        if (isRealStudentName(clean) && !seen.has(clean)) {
-          seen.add(clean);
-          names.push(clean);
-        }
-      });
-    });
+    const statusBox = document.getElementById('ocr-status-container');
+    const statusText = document.getElementById('ocr-status-text');
+    const statusPercent = document.getElementById('ocr-status-percent');
+    const progressFill = document.getElementById('ocr-progress-fill');
 
-    return names;
+    if (statusBox) statusBox.style.display = 'block';
+    if (statusText) statusText.textContent = '正在初始化 OCR 识别核心...';
+    if (statusPercent) statusPercent.textContent = '0%';
+    if (progressFill) progressFill.style.width = '0%';
+
+    if (typeof Tesseract === 'undefined') {
+      if (statusBox) statusBox.style.display = 'none';
+      showToast('图片识别核心未就绪（需联网初次加载），建议直接使用【粘贴名单文本】', 'warning', 4000);
+      return;
+    }
+
+    isOcrProcessing = true;
+
+    try {
+      const { data: { text } } = await Tesseract.recognize(
+        file,
+        'chi_sim+eng',
+        {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              if (statusText) statusText.textContent = `正在识别花名册文字 (${pct}%)...`;
+              if (statusPercent) statusPercent.textContent = `${pct}%`;
+              if (progressFill) progressFill.style.width = `${pct}%`;
+            } else if (m.status === 'loading tesseract core') {
+              if (statusText) statusText.textContent = '正在加载文字识别引擎...';
+            } else if (m.status === 'loading language traineddata') {
+              if (statusText) statusText.textContent = '正在加载语言文字字典...';
+            }
+          }
+        }
+      );
+
+      if (statusText) statusText.textContent = '文字识别完成，正在提取姓名...';
+      if (statusPercent) statusPercent.textContent = '100%';
+      if (progressFill) progressFill.style.width = '100%';
+
+      const extracted = smartCleanText(text);
+
+      setTimeout(() => {
+        if (statusBox) statusBox.style.display = 'none';
+        isOcrProcessing = false;
+        if (extracted && extracted.length > 0) {
+          showImportPreview(extracted);
+          showToast(`已从图片中成功提取 ${extracted.length} 位同学姓名`, 'success', 3500);
+        } else {
+          showToast('未能从图片中提取到有效学生姓名，可尝试更清晰的图片或直接粘贴文字', 'warning', 4000);
+        }
+      }, 500);
+
+    } catch (err) {
+      console.error('OCR Error:', err);
+      isOcrProcessing = false;
+      if (statusBox) statusBox.style.display = 'none';
+      showToast('图片识别遇到异常，建议切换至【粘贴名单文本】', 'warning', 4000);
+    }
   }
 
-  function smartCleanText(text) {
-    if (!text) return [];
-    const lines = text.split(/\r?\n/);
-    const names = [];
-    const seen = new Set();
-
-    lines.forEach(line => {
-      let cleaned = line.trim();
-      if (!cleaned) return;
-      cleaned.split(/[,，\t\s]+/).forEach(token => {
-        const n = normalizeCellToName(token);
-        if (isRealStudentName(n) && !seen.has(n)) {
-          seen.add(n);
-          names.push(n);
-        }
-      });
-    });
-    return names;
-  }
-
+  // --- 导入预览台状态 ---
   let previewList = [];
 
   function showImportPreview(names) {
@@ -807,7 +935,6 @@
       showToast('未识别到有效学生姓名', 'warning');
       return;
     }
-    // 去重保存为带有选中状态的列表
     const seen = new Set();
     previewList = [];
     names.forEach(n => {
@@ -830,25 +957,36 @@
     if (elTotal) elTotal.textContent = previewList.length;
 
     cloud.innerHTML = previewList.map((item, idx) => `
-      <span class="preview-chip ${item.selected ? 'active' : 'inactive'}" data-preview-idx="${idx}" title="点击切换是否勾选导入">
-        <span>${item.selected ? '✓' : '○'} ${item.name}</span>
-        <span class="preview-chip-delete" data-delete-idx="${idx}" title="从识别结果中彻底剔除">×</span>
-      </span>
+      <div class="preview-chip ${item.selected ? 'active' : ''}" data-preview-idx="${idx}">
+        <span>${item.name}</span>
+        <span class="preview-chip-delete" data-delete-idx="${idx}" title="从导入列表中移除">×</span>
+      </div>
     `).join('');
   }
 
-  // --- 事件监听注册与硬件控制映射 ---
+  // ============================================================================
+  // 事件委托与页面生命周期绑定
+  // ============================================================================
   function bindEvents() {
-    // 提问触发
-    document.getElementById('btn-start-draw').addEventListener('click', startQuantumDraw);
-    document.getElementById('hero-card').addEventListener('click', startQuantumDraw);
+    // 核心开始抽选按钮
+    document.getElementById('btn-start-draw').addEventListener('click', () => {
+      startQuantumDraw();
+    });
 
-    // 触屏专属一键撤销
-    const btnUndoDraw = document.getElementById('btn-undo-draw');
-    if (btnUndoDraw) {
-      btnUndoDraw.addEventListener('click', (e) => {
+    // 触屏撤回按钮
+    const btnUndo = document.getElementById('btn-undo-draw');
+    if (btnUndo) {
+      btnUndo.addEventListener('click', (e) => {
         e.stopPropagation();
         undoLastPick();
+      });
+    }
+
+    // 主题切换按钮
+    const btnTheme = document.getElementById('btn-toggle-theme');
+    if (btnTheme) {
+      btnTheme.addEventListener('click', () => {
+        toggleTheme();
       });
     }
 
@@ -860,7 +998,7 @@
         hideSidebar = false;
         syncSidebarUI();
         saveState();
-        showToast('已恢复右侧排行榜与动态', 'info', 1500);
+        showToast('已恢复双栏显示', 'info', 1500);
       });
     }
     if (btnHideSide) {
@@ -868,7 +1006,7 @@
         hideSidebar = true;
         syncSidebarUI();
         saveState();
-        showToast('已开启大字主屏模式（已隐藏侧栏）', 'info', 1500);
+        showToast('已开启单栏大字模式', 'info', 1500);
       });
     }
 
@@ -886,7 +1024,7 @@
         if (currentStudents[idx].isLeave) {
           showToast(`已将【${currentStudents[idx].name}】标记为请假免抽`, 'info', 1500);
         } else {
-          showToast(`已恢复【${currentStudents[idx].name}】正常在席`, 'success', 1500);
+          showToast(`已恢复【${currentStudents[idx].name}】正常在席`, 'info', 1500);
         }
         renderStudentMatrix();
         updateDashboardStats();
@@ -894,64 +1032,67 @@
       });
     }
 
-    // 提问人数
+    // 抽取人数配置
     document.querySelectorAll('[data-count]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-count]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         drawCount = parseInt(btn.dataset.count, 10) || 1;
-        showToast(`选择人数已设置为: ${drawCount}人模式`, 'info');
+        showToast(`已设置为 ${drawCount}人 模式`, 'info');
       });
     });
 
-    // 速度参数
+    // 速度参数配置
     document.querySelectorAll('[data-speed]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         speedMode = btn.dataset.speed;
-        showToast(`速度调整为: ${btn.textContent.trim()}`, 'info', 1500);
+        showToast(`滚动节奏已调整为: ${btn.textContent.trim()}`, 'info', 1500);
       });
     });
 
-    // 重复开关
-    document.getElementById('mode-repeat').addEventListener('click', function () {
-      noRepeat = false;
-      this.classList.add('active');
-      document.getElementById('mode-norepeat').classList.remove('active');
-      saveState();
-      showToast('模式: 允许重复抽选', 'info');
-    });
+    // 重复抽选规则
+    const btnRep = document.getElementById('mode-repeat');
+    if (btnRep) {
+      btnRep.addEventListener('click', function () {
+        noRepeat = false;
+        this.classList.add('active');
+        document.getElementById('mode-norepeat').classList.remove('active');
+        saveState();
+        showToast('已设置为：完全随机 (可重复)', 'info');
+      });
+    }
 
-    document.getElementById('mode-norepeat').addEventListener('click', function () {
-      noRepeat = true;
-      this.classList.add('active');
-      document.getElementById('mode-repeat').classList.remove('active');
-      saveState();
-      showToast('模式: 不重复直至全员轮空', 'info');
-    });
+    const btnNoRep = document.getElementById('mode-norepeat');
+    if (btnNoRep) {
+      btnNoRep.addEventListener('click', function () {
+        noRepeat = true;
+        this.classList.add('active');
+        document.getElementById('mode-repeat').classList.remove('active');
+        saveState();
+        showToast('已设置为：轮流抽查 (不重复)', 'info');
+      });
+    }
 
     // 音效开关
     document.getElementById('btn-toggle-audio').addEventListener('click', () => {
       audioEnabled = !audioEnabled;
       const icon = document.getElementById('audio-icon');
-      const label = document.getElementById('audio-label');
       
       if (audioEnabled) {
         icon.innerHTML = `
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
           </svg>
         `;
-        if (label) label.textContent = '声效开启';
         showToast('音效已开启', 'info');
       } else {
         icon.innerHTML = `
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
           </svg>
         `;
-        if (label) label.textContent = '静音';
         showToast('音效已静音', 'info');
       }
     });
@@ -962,7 +1103,7 @@
       btnFullscreen.addEventListener('click', () => {
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(err => {
-            showToast('建议按 F11 开启全屏沉浸模式', 'info');
+            showToast('建议按 F11 开启全屏模式', 'info');
           });
         } else {
           if (document.exitFullscreen) document.exitFullscreen();
@@ -970,22 +1111,23 @@
       });
     }
 
-    // 隐式防篡改锁定按钮
+    // 锁定防误触
     const btnLock = document.getElementById('btn-lock-roster');
     if (btnLock) {
       btnLock.addEventListener('click', () => {
         isRosterLocked = true;
         syncLockStateUI();
         saveState();
-        showToast('已开启纯净授课模式', 'info', 2000);
+        showToast('已开启锁定模式', 'info', 2000);
       });
     }
 
-    // 一键导入弹出 (走防锁判断)
+    // 打开导入模态框
     document.getElementById('btn-open-import').addEventListener('click', () => {
       tryOpenImportModal();
     });
 
+    // 隐蔽感应区解锁
     const secretZone = document.getElementById('secret-unlock-zone');
     let stealthHoldTimer = null;
 
@@ -994,7 +1136,7 @@
       isRosterLocked = false;
       syncLockStateUI();
       saveState();
-      showToast('已解开保护模式', 'success', 2000);
+      showToast('已解除锁定模式', 'info', 2000);
     }
 
     if (secretZone) {
@@ -1006,9 +1148,7 @@
       secretZone.addEventListener('touchstart', () => {
         if (!isRosterLocked) return;
         clearTimeout(stealthHoldTimer);
-        stealthHoldTimer = setTimeout(() => {
-          doUnlockStealth();
-        }, 1500);
+        stealthHoldTimer = setTimeout(() => doUnlockStealth(), 1500);
       }, { passive: true });
 
       secretZone.addEventListener('touchend', () => {
@@ -1018,9 +1158,7 @@
       secretZone.addEventListener('mousedown', () => {
         if (!isRosterLocked) return;
         clearTimeout(stealthHoldTimer);
-        stealthHoldTimer = setTimeout(() => {
-          doUnlockStealth();
-        }, 1500);
+        stealthHoldTimer = setTimeout(() => doUnlockStealth(), 1500);
       });
 
       window.addEventListener('mouseup', () => {
@@ -1028,16 +1166,7 @@
       });
     }
 
-    const elStatusPill = document.getElementById('stage-status-pill');
-    if (elStatusPill) {
-      elStatusPill.addEventListener('click', (e) => {
-        if (e.detail === 3) {
-          showToast('Interactive Core Engine · Designed & Created by shen', 'info', 4000);
-        }
-      });
-    }
-
-    // 左上角徽标：锁定时无响应，非锁定时打开导入面板
+    // 班级名称徽标点击
     const elSwitchClass = document.getElementById('btn-switch-class');
     elSwitchClass.addEventListener('click', (e) => {
       if (isRosterLocked) {
@@ -1048,21 +1177,18 @@
       tryOpenImportModal();
     });
 
-    // 备用键盘热键 Ctrl+L 或 F2 隐形加锁 / 解锁
+    // 备用快捷键 Ctrl+L 或 F2 切换锁定
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey && (e.key === 'l' || e.key === 'L')) || e.key === 'F2') {
         e.preventDefault();
         isRosterLocked = !isRosterLocked;
         syncLockStateUI();
         saveState();
-        if (isRosterLocked) {
-          showToast('已开启纯净授课模式', 'info', 1500);
-        } else {
-          showToast('已恢复管理入口', 'success', 1500);
-        }
+        showToast(isRosterLocked ? '已开启锁定模式' : '已解除锁定模式', 'info', 1500);
       }
     });
 
+    // 设置弹窗
     document.getElementById('btn-open-settings').addEventListener('click', () => {
       document.getElementById('modal-settings').classList.add('active');
     });
@@ -1073,7 +1199,6 @@
       });
     });
 
-    // 点击模态框背景空白区域自动关闭
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
@@ -1082,48 +1207,108 @@
       });
     });
 
-    // 支持 ESC 快捷键关闭弹窗
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
       }
     });
 
-    // 页签切换
+    // 导入模式页签切换 (3个Tab)
     document.querySelectorAll('[data-import-tab]').forEach(tab => {
       tab.addEventListener('click', () => {
         const mode = tab.dataset.importTab;
+        document.querySelectorAll('[data-import-tab]').forEach(t => {
+          t.classList.toggle('btn-primary', t === tab);
+          t.classList.toggle('btn-glass', t !== tab);
+        });
         document.getElementById('import-panel-file').classList.toggle('hidden', mode !== 'file');
         document.getElementById('import-panel-paste').classList.toggle('hidden', mode !== 'paste');
+        document.getElementById('import-panel-ocr').classList.toggle('hidden', mode !== 'ocr');
       });
     });
 
+    // 清空名单
     const btnClearRoster = document.getElementById('btn-clear-roster');
     if (btnClearRoster) {
       btnClearRoster.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (!confirm('确定要清空当前的班级名单吗？')) return;
         initEmptyState();
         document.getElementById('modal-import').classList.remove('active');
-        showToast('已清空当前名单，返回初始未导入状态！', 'info');
+        showToast('已清空当前名单', 'info');
       });
     }
 
-    // 拖拽与文件载入
+    // 文件导入
     const dropzone = document.getElementById('dropzone-area');
     const fileInput = document.getElementById('file-input');
     dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = 'var(--accent-primary)';
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.style.borderColor = '';
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = '';
+      if (e.dataTransfer.files[0]) handleFileImport(e.dataTransfer.files[0]);
+    });
     fileInput.addEventListener('change', (e) => {
       if (e.target.files[0]) handleFileImport(e.target.files[0]);
     });
 
-    // 粘贴正则解析
+    // 粘贴名单解析
     document.getElementById('btn-parse-paste').addEventListener('click', () => {
       const parsed = smartCleanText(document.getElementById('paste-textarea').value);
       showImportPreview(parsed);
     });
 
-    // --- 智能编辑台事件委托与交互控制 ---
+    // 图片 OCR 导入
+    const ocrDropzone = document.getElementById('ocr-dropzone-area');
+    const ocrFileInput = document.getElementById('file-input-ocr');
+    if (ocrDropzone && ocrFileInput) {
+      ocrDropzone.addEventListener('click', () => ocrFileInput.click());
+      ocrDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        ocrDropzone.style.borderColor = 'var(--accent-primary)';
+      });
+      ocrDropzone.addEventListener('dragleave', () => {
+        ocrDropzone.style.borderColor = '';
+      });
+      ocrDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        ocrDropzone.style.borderColor = '';
+        if (e.dataTransfer.files[0]) handleImageOcr(e.dataTransfer.files[0]);
+      });
+      ocrFileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleImageOcr(e.target.files[0]);
+      });
+    }
+
+    // 监听剪贴板图片粘贴 (Ctrl + V 直接识别花名册截图)
+    window.addEventListener('paste', (e) => {
+      const modalImport = document.getElementById('modal-import');
+      if (!modalImport || !modalImport.classList.contains('active')) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          const file = items[i].getAsFile();
+          if (file) {
+            const ocrTab = document.querySelector('[data-import-tab="ocr"]');
+            if (ocrTab) ocrTab.click();
+            handleImageOcr(file);
+            e.preventDefault();
+            break;
+          }
+        }
+      }
+    });
+
+    // 预览台交互事件
     const previewCloud = document.getElementById('preview-cloud');
     if (previewCloud) {
       previewCloud.addEventListener('click', (e) => {
@@ -1169,7 +1354,7 @@
       const raw = inputAddCustom.value.trim();
       const n = normalizeCellToName(raw);
       if (!n || n.length < 2) {
-        showToast('请输入合法的中文或常规姓名', 'warning');
+        showToast('请输入有效学生姓名', 'warning');
         return;
       }
       if (previewList.some(item => item.name === n)) {
@@ -1180,7 +1365,7 @@
       previewList.unshift({ name: n, selected: true });
       inputAddCustom.value = '';
       renderPreviewCloud();
-      showToast(`已添加同学「${n}」`, 'success', 1500);
+      showToast(`已添加同学「${n}」`, 'info', 1500);
     }
 
     if (btnAddCustom) btnAddCustom.addEventListener('click', handleCustomAddName);
@@ -1193,13 +1378,13 @@
       });
     }
 
-    // --- 核心功能：导出当前班级专属独立 HTML 网页 ---
+    // --- 导出当前班级专属独立 HTML 网页 ---
     function exportCurrentClassAsHtml(overrideStudents, overrideClassName) {
       const studentsToExport = overrideStudents || currentStudents;
       const className = overrideClassName || (document.getElementById('current-class-name').textContent.trim() || '班级');
 
       if (!studentsToExport || studentsToExport.length === 0) {
-        showToast('⚠️ 当前尚无名单，请先录入学生姓名后再导出！', 'warning');
+        showToast('当前名单为空，请先录入学生名单后再导出', 'warning');
         return;
       }
 
@@ -1209,7 +1394,7 @@
         isLeave: false
       }));
 
-      // 构建自注入种子数据脚本，让导出的 HTML 拷到任何无网、新电脑上开箱自带本班名单
+      // 构建自注入种子数据脚本
       const seedScript = `
 <script id="embedded-class-data">
   (function() {
@@ -1223,14 +1408,18 @@
         className: ${JSON.stringify(className)}
       };
       localStorage.setItem('CLASS_RANDOM_PICKER_DASHBOARD_V2', JSON.stringify(defaultData));
+      localStorage.setItem('CLASS_RANDOM_PICKER_THEME', ${JSON.stringify(currentTheme)});
     } catch(e) {}
   })();
 <\/script>`;
 
       let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-      // 清除旧的注入种子（若有）
+      // 清除旧的注入种子
       htmlDoc = htmlDoc.replace(/<script id="embedded-class-data">[\s\S]*?<\/script>/g, '');
+
+      // 确保 html 包含当前主题
+      htmlDoc = htmlDoc.replace(/<html([^>]*)>/, `<html$1 data-theme="${currentTheme}">`);
 
       // 注入新班级种子数据
       if (htmlDoc.includes('</head>')) {
@@ -1253,7 +1442,7 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast(`🎉 已成功导出专属文件：【${className}-点名.html】！拷到任何电脑直接打开即用！`, 'success', 4000);
+      showToast(`已成功导出独立文件：【${className}-点名.html】`, 'info', 3500);
     }
 
     // 顶部导航栏导出按钮
@@ -1291,18 +1480,18 @@
       const className = document.getElementById('new-class-name').value.trim() || '新授课班级';
       currentStudents = selectedItems.map(item => ({ name: item.name, pickCount: 0, isLeave: false }));
       document.getElementById('current-class-name').textContent = className;
-      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击抽选';
+      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击点名';
       renderStudentMatrix();
       updateDashboardStats();
       syncLockStateUI();
       saveState();
       document.getElementById('modal-import').classList.remove('active');
-      showToast(`成功录入《${className}》共 ${currentStudents.length} 名同学！`, 'success', 3500);
+      showToast(`已成功导入《${className}》共 ${currentStudents.length} 位同学`, 'info', 3000);
     });
 
-    // 统计重置 (清零记录)
+    // 重置本次记录
     document.getElementById('btn-reset-pool').addEventListener('click', () => {
-      if (!confirm('确定要清零全班本次的所有点名记录吗？（学生名单与请假状态将保持保留）')) return;
+      if (!confirm('确定要重置本次的所有点名记录吗？（学生名单与请假状态将保持保留）')) return;
       currentStudents.forEach(s => s.pickCount = 0);
       pickHistory = [];
       lastPickedNames = [];
@@ -1310,50 +1499,34 @@
       renderStudentMatrix();
       updateDashboardStats();
       saveState();
-      showToast('已清零本次点名记录，开始新的一课！', 'success');
+      showToast('已重置本次点名记录', 'info');
     });
 
-    // ========================================================================
-    // PPT 翻页笔及键盘核心映射层
-    // ========================================================================
+    // 翻页笔及键盘按键监听
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      
-      // 专属隐蔽彩蛋：Ctrl + Shift + S 显示作者 shen
-      if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
-        e.preventDefault();
-        showToast('Created & Designed with ♥ by shen · All Rights Reserved', 'info', 4000);
-        return;
-      }
-
       const code = e.keyCode || e.which;
 
-      // 翻页笔下翻页 / 空格 / Enter -> 开始随机选择
+      // 翻页笔下翻页 / 空格 / 回车 -> 开始点名
       if (code === 32 || code === 34 || code === 40 || code === 13) {
         e.preventDefault();
         startQuantumDraw();
       }
-      // 翻页笔上翻页 / 上箭头 -> 撤销上一次选择
+      // 翻页笔上翻页 / 上方向键 -> 撤销上一次点名
       if (code === 33 || code === 38) {
         e.preventDefault();
         undoLastPick();
       }
     });
 
-    // 进场特效
-    if (typeof gsap !== 'undefined') {
-      gsap.from('.header-bar', { y: -25, opacity: 0, duration: 0.5, ease: 'power2.out' });
-      gsap.from('.hero-stage-card', { scale: 0.96, opacity: 0, duration: 0.6, delay: 0.1, ease: 'power2.out' });
-      gsap.from('.sidebar-panel-group', { x: 25, opacity: 0, duration: 0.5, delay: 0.2, ease: 'power2.out' });
-      gsap.from('.roster-matrix-container', { y: 25, opacity: 0, duration: 0.5, delay: 0.3, ease: 'power2.out' });
-      gsap.from('.bottom-control-deck', { y: 20, opacity: 0, duration: 0.5, delay: 0.4, ease: 'power2.out' });
-    }
+
   }
 
   function startEngine() {
     loadState();
     bindEvents();
   }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', startEngine);
   } else {
