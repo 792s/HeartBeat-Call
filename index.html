@@ -33,13 +33,13 @@
   <main class="app-container">
     <!-- 顶部极简导航栏 -->
     <header class="header-bar">
-      <div class="brand-section" id="btn-switch-class" title="点击导入或管理名单">
+      <div class="brand-section" id="btn-switch-class" title="点击录入或管理名单">
         <div class="brand-badge">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
           </svg>
         </div>
-        <span id="current-class-name" style="font-weight:800; font-size:1rem; color:#fff; letter-spacing:0.5px;">未导入名单</span>
+        <span id="current-class-name" style="font-weight:800; font-size:1rem; color:#fff; letter-spacing:0.5px;">未录入名单</span>
       </div>
 
       <!-- 顶部操作区 -->
@@ -54,7 +54,7 @@
         </button>
 
         <!-- 全屏演示切换 -->
-        <button class="btn btn-glass" id="btn-toggle-fullscreen" title="全屏沉浸演示 (F11)">
+        <button class="btn btn-glass" id="btn-toggle-fullscreen" title="全屏演示 (快捷键 F11)">
           <span id="fullscreen-icon">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -62,30 +62,38 @@
           </span>
         </button>
 
-        <!-- 互动参数配置 -->
-        <button class="btn btn-glass" id="btn-open-settings" title="参数设置">
+        <!-- 课堂偏好配置 -->
+        <button class="btn btn-glass" id="btn-open-settings" title="课堂偏好设置">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
 
-        <!-- 隐形授课名单锁定保护 -->
+        <!-- 锁定防误触 -->
         <button class="btn btn-glass" id="btn-lock-roster">
           <span id="lock-icon">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
           </span>
-          <span id="lock-text">锁定名单</span>
+          <span id="lock-text">锁定防误触</span>
         </button>
 
-        <!-- 一键导入名单 -->
-        <button class="btn btn-primary" id="btn-open-import" title="导入名单">
+        <!-- 导出专属独立网页 -->
+        <button class="btn btn-glass" id="btn-export-standalone" title="将当前班级名单永久固化为专属的HTML文件下载">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          <span>导出班级网页</span>
+        </button>
+
+        <!-- 录入名单 -->
+        <button class="btn btn-primary" id="btn-open-import" title="录入班级名单">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
           </svg>
-          <span>导入名单</span>
+          <span>录入名单</span>
         </button>
       </div>
     </header>
@@ -101,58 +109,58 @@
           </div>
           
           <div id="name-display-box" style="width:100%; display:flex; align-items:center; justify-content:center; flex:1;">
-            <div class="hero-name-text" id="hero-name-text">等待导入名单</div>
+            <div class="hero-name-text" id="hero-name-text">等待录入名单</div>
           </div>
         </div>
       </div>
 
       <!-- 右侧常驻榜单面板 -->
       <aside class="sidebar-panel-group">
-        <!-- 热度排行榜 -->
+        <!-- 提问榜单 -->
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--accent-primary);">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
             </svg>
-            <span>高频排行榜</span>
+            <span>发言统计榜</span>
           </h3>
           <div id="top-list-container" class="top-list-container">
-            <div class="empty-state-text">暂无排行数据</div>
+            <div class="empty-state-text">暂无发言记录</div>
           </div>
         </div>
 
-        <!-- 实时动态 -->
+        <!-- 实时记录 -->
         <div class="panel-section">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-primary);">
               <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/>
             </svg>
-            <span>动态流水</span>
+            <span>本次点名记录</span>
           </h3>
           <div id="history-log-container" class="history-log-container">
-            <div class="empty-state-text">等待互动开始...</div>
+            <div class="empty-state-text">等待开始点名...</div>
           </div>
         </div>
       </aside>
     </section>
 
-    <!-- 下方全班名单全显矩阵 -->
+    <!-- 下方全班花名册矩阵 -->
     <section class="roster-matrix-container">
       <div class="roster-header">
         <h3>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px;">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
-          <span style="vertical-align:middle;">全班名单矩阵</span>
-          <span class="coverage-badge" id="grid-coverage-text">已抽 0%</span>
+          <span style="vertical-align:middle;">全班花名册</span>
+          <span class="coverage-badge" id="grid-coverage-text">覆盖 0%</span>
           <span class="coverage-badge" id="grid-leave-text" style="display:none; background:rgba(239,68,68,0.12); color:#fca5a5; border-color:rgba(239,68,68,0.3); margin-left:6px;">请假 0人</span>
-          <span style="font-size:0.75rem; font-weight:normal; color:var(--text-secondary); margin-left:10px;">(轻触学生姓名可标记/取消请假免抽)</span>
+          <span style="font-size:0.75rem; font-weight:normal; color:var(--text-secondary); margin-left:10px;">(轻触学生卡片可标记请假免抽)</span>
         </h3>
         <button class="btn btn-glass" id="btn-reset-pool" style="padding:4px 10px; font-size:0.75rem;">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
-          <span>重置统计</span>
+          <span>清零记录</span>
         </button>
       </div>
       <div class="student-matrix" id="student-matrix">
@@ -162,88 +170,88 @@
 
     <!-- 底部极简控制台 -->
     <footer class="bottom-control-deck">
-      <!-- 左侧：参与进度条 -->
+      <!-- 左侧：抽查覆盖率进度条 -->
       <div class="minimal-stats-left">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">参与进度: <strong id="stat-unique-picks" style="color:var(--accent-primary);">0</strong> / <span id="grid-student-count">0</span></span>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">覆盖进度: <strong id="stat-unique-picks" style="color:var(--accent-primary);">0</strong> / <span id="grid-student-count">0</span></span>
         <div class="progress-bar-track">
           <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%;"></div>
         </div>
       </div>
 
-      <!-- 中间：核心选择大按钮与触屏撤销 -->
+      <!-- 中间：核心选择大按钮与触屏撤回 -->
       <div class="action-center" style="display:flex; align-items:center; gap:10px;">
         <button class="btn-quantum-draw" id="btn-start-draw">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-svg-icon">
             <polygon points="6 3 20 12 6 21 6 3"/>
           </svg>
-          <span>开始选择</span>
+          <span>开始抽选</span>
         </button>
-        <button class="btn btn-glass btn-undo-touch" id="btn-undo-draw" title="撤销上一次点名" style="height:44px; padding:0 14px; opacity:0.45; cursor:not-allowed; border-radius:var(--radius-full); font-size:0.85rem;">
+        <button class="btn btn-glass btn-undo-touch" id="btn-undo-draw" title="撤回上一次点名" style="height:44px; padding:0 14px; opacity:0.45; cursor:not-allowed; border-radius:var(--radius-full); font-size:0.85rem;">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
           </svg>
-          <span style="margin-left:4px;">撤销</span>
+          <span style="margin-left:4px;">撤回</span>
         </button>
       </div>
 
-      <!-- 右侧：简洁数据统计总计 -->
+      <!-- 右侧：累计提问人次 -->
       <div class="minimal-stats-right">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">总计记录 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 次</span>
+        <span style="font-size:0.8rem; color:var(--text-secondary);">累计提问 <strong id="stat-total-picks" style="font-family:var(--font-mono); color:#fff;">0</strong> 人次</span>
       </div>
     </footer>
   </main>
 
   <!-- ======================================================================
-       模态框 1：参数设置中心
+       模态框 1：课堂偏好设置中心
        ====================================================================== -->
   <div class="modal-backdrop" id="modal-settings">
     <div class="modal-card" style="max-width: 480px;">
       <div class="modal-header">
-        <h2>互动参数设置</h2>
+        <h2>课堂偏好设置</h2>
         <button class="close-btn" data-close="modal-settings">×</button>
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:20px; padding:24px 30px;">
         <!-- 1. 人数模式 -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">一次选择人数</label>
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">每次抽选人数</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
-            <button class="config-btn active" data-count="1">单人选择</button>
-            <button class="config-btn" data-count="2">双人互动</button>
+            <button class="config-btn active" data-count="1">单人点名</button>
+            <button class="config-btn" data-count="2">双人结对</button>
             <button class="config-btn" data-count="4">四人小组</button>
           </div>
         </div>
 
         <!-- 2. 速度控制 -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">滚动选择速度</label>
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">抽选滚动节奏</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;">
-            <button class="config-btn" data-speed="slow">慢速悬念</button>
-            <button class="config-btn active" data-speed="normal">标准经典</button>
-            <button class="config-btn" data-speed="fast">闪电极速</button>
+            <button class="config-btn" data-speed="slow">悠缓悬念</button>
+            <button class="config-btn active" data-speed="normal">标准舒适</button>
+            <button class="config-btn" data-speed="fast">极速秒定</button>
           </div>
         </div>
 
         <!-- 3. 重复模式控制 -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">去重机制</label>
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">轮次公平规则</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
-            <button class="config-btn active" id="mode-repeat">允许重复</button>
-            <button class="config-btn" id="mode-norepeat">每轮去重</button>
+            <button class="config-btn active" id="mode-repeat">自由抽取 (完全随机)</button>
+            <button class="config-btn" id="mode-norepeat">轮流抽选 (人人均等)</button>
           </div>
         </div>
 
-        <!-- 4. 排行榜显示开关 (保护隐私与支持大字模式) -->
+        <!-- 4. 排行榜显示开关 (大字模式) -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">右侧排行榜与动态面板</label>
+          <label style="font-size:0.85rem; color:var(--text-secondary); font-weight:700;">右侧发言榜单面板</label>
           <div class="config-pill-group" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
             <button class="config-btn active" id="btn-show-sidebar">常规显示</button>
-            <button class="config-btn" id="btn-hide-sidebar">隐藏(大字主屏)</button>
+            <button class="config-btn" id="btn-hide-sidebar">隐藏·大字主屏</button>
           </div>
         </div>
 
-        <!-- 5. 统计之星展示 -->
+        <!-- 5. 发言最多展示 -->
         <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
-          <span style="color:var(--text-secondary);">提问之星:</span>
+          <span style="color:var(--text-secondary);">发言最多:</span>
           <span id="stat-max-student" style="color:var(--win-color); font-weight:700;">-</span>
         </div>
 
@@ -252,18 +260,18 @@
   </div>
 
   <!-- ======================================================================
-       模态框 2：一键导入名单控制中心
+       模态框 2：班级名单录入控制中心
        ====================================================================== -->
   <div class="modal-backdrop" id="modal-import">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>导入班级名单</h2>
+        <h2>录入班级名单</h2>
         <button class="close-btn" data-close="modal-import">×</button>
       </div>
       <div class="modal-body">
         <div style="display:flex; gap:12px; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
           <button class="btn btn-primary" data-import-tab="file">📁 导入 Excel 或 TXT/CSV 文件</button>
-          <button class="btn btn-glass" data-import-tab="paste">📋 文本直接粘贴导入</button>
+          <button class="btn btn-glass" data-import-tab="paste">📋 文本直接粘贴录入</button>
         </div>
 
         <!-- 拖放文件 -->
@@ -309,9 +317,10 @@
             </div>
           </div>
           <div id="preview-cloud" style="display:flex; flex-wrap:wrap; gap:8px; max-height:165px; overflow-y:auto; padding:10px; background:rgba(0,0,0,0.3); border-radius:10px; margin-bottom:14px;"></div>
-          <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px;">
+          <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap;">
             <input type="text" id="new-class-name" value="新授课班级" style="background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:6px 12px; color:#fff; outline:none;">
-            <button class="btn btn-primary" id="btn-save-import">✨ 导入勾选同学并生效</button>
+            <button class="btn btn-glass" id="btn-export-from-modal" style="border-color:rgba(16,185,129,0.5); color:#6ee7b7;" title="直接将这批名单固化为一个专属网页文件下载">💾 导出为独立网页</button>
+            <button class="btn btn-primary" id="btn-save-import">✨ 确认生效并使用</button>
           </div>
         </div>
       </div>

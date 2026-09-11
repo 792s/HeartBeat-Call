@@ -6,35 +6,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap');
 
 :root {
-  --bg-primary: #03060c;
-  --bg-secondary: #070b14;
-  --bg-tertiary: #0d121f;
+  --bg-primary: #080c15;
+  --bg-secondary: #0e1526;
+  --bg-tertiary: #162036;
   
-  --glass-bg: rgba(7, 11, 20, 0.8);
-  --glass-border: rgba(6, 182, 212, 0.22);
-  --glass-highlight: rgba(6, 182, 212, 0.1);
+  --glass-bg: rgba(14, 21, 37, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(14, 165, 233, 0.15);
   
-  --accent-primary: #06b6d4;
-  --accent-secondary: #3b82f6;
-  --accent-tertiary: #8b5cf6;
-  --accent-glow: rgba(6, 182, 212, 0.45);
+  --accent-primary: #0ea5e9;
+  --accent-secondary: #6366f1;
+  --accent-tertiary: #10b981;
+  --accent-glow: rgba(14, 165, 233, 0.45);
   
   --win-color: #10b981;
-  --win-glow: rgba(16, 185, 129, 0.55);
+  --win-glow: rgba(16, 185, 129, 0.6);
   --warn-color: #f59e0b;
   --danger-color: #f43f5e;
   
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-muted: #4b5563;
+  --text-muted: #64748b;
   
-  --font-main: 'Outfit', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
   
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
   --radius-full: 9999px;
   
   --transition-fast: 0.12s ease;
@@ -58,43 +58,45 @@ html, body {
   color: var(--text-primary);
 }
 
-/* 赛博网格背景 */
+/* 极光弥散曜石背景 */
 .cyber-background {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, #172554 0%, #0a0f1d 60%, #04060a 100%);
 }
 
 .ambient-light-1 {
   position: absolute;
-  top: -15%;
-  left: 20%;
+  top: -12%;
+  left: 15%;
   width: 60vw;
   height: 60vw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, transparent 65%);
+  filter: blur(40px);
   pointer-events: none;
 }
 
 .ambient-light-2 {
   position: absolute;
-  bottom: -20%;
-  right: 15%;
+  bottom: -15%;
+  right: 10%;
   width: 65vw;
   height: 65vw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 65%);
+  filter: blur(45px);
   pointer-events: none;
 }
 
 .cyber-grid {
   position: fixed;
   inset: 0;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
-  background-size: 35px 35px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.45;
   z-index: 1;
   pointer-events: none;
 }
@@ -278,10 +280,10 @@ html, body {
 
 .hero-stage-card {
   position: relative;
-  border-radius: var(--radius-md);
-  background: radial-gradient(circle at center, rgba(13, 20, 38, 0.85) 0%, rgba(5, 8, 16, 0.98) 100%);
-  border: 1.5px solid var(--glass-border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at center, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.2);
   overflow: hidden;
 }
 
@@ -298,47 +300,48 @@ html, body {
 }
 
 .status-pill {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
   color: var(--accent-primary);
-  background: rgba(6, 182, 212, 0.08);
-  padding: 3px 14px;
+  background: rgba(14, 165, 233, 0.1);
+  padding: 4px 16px;
   border-radius: var(--radius-full);
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(14, 165, 233, 0.3);
   display: flex;
   align-items: center;
   gap: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
 .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   display: inline-block;
 }
 
 .hero-name-text {
-  font-size: clamp(2rem, 4.8vw, 4.5rem);
-  font-weight: 900;
+  font-size: clamp(2.4rem, 5.2vw, 4.8rem);
+  font-weight: 800;
   text-align: center;
   letter-spacing: 4px;
-  color: #fff;
-  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
-  transition: transform 0.1s ease;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .hero-name-text.spinning {
   color: var(--accent-primary);
-  filter: drop-shadow(0 0 15px var(--accent-glow));
+  filter: drop-shadow(0 0 20px var(--accent-glow));
 }
 
 .hero-name-text.winner {
   animation: winnerSpring 0.5s cubic-bezier(0.25, 1.2, 0.5, 1) forwards;
-  background: linear-gradient(135deg, #ffffff 0%, var(--accent-primary) 50%, var(--win-color) 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 45%, #34d399 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 20px var(--win-glow));
+  filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.6));
 }
 
 @keyframes winnerSpring {
@@ -684,31 +687,35 @@ html, body {
 }
 
 .btn-quantum-draw {
-  padding: 10px 48px;
+  padding: 11px 48px;
   font-size: 1.15rem;
   font-weight: 800;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%);
   background-size: 200% 200%;
-  color: #fff;
-  border: none;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
   cursor: pointer;
-  box-shadow: 0 4px 22px var(--accent-glow);
-  transition: all 0.25s ease;
+  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  letter-spacing: 0.5px;
 }
 
 .btn-quantum-draw:hover:not(:disabled) {
-  background-position: 100% 0;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 28px var(--accent-glow);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 32px rgba(37, 99, 235, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+.btn-quantum-draw:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
 }
 
 .btn-quantum-draw:disabled {
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+  background: linear-gradient(135deg, #d97706, #dc2626);
+  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.4);
   cursor: not-allowed;
 }
 

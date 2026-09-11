@@ -1193,34 +1193,124 @@
       });
     }
 
-    // 保存选中导入的名册
+    // --- 核心功能：导出当前班级专属独立 HTML 网页 ---
+    function exportCurrentClassAsHtml(overrideStudents, overrideClassName) {
+      const studentsToExport = overrideStudents || currentStudents;
+      const className = overrideClassName || (document.getElementById('current-class-name').textContent.trim() || '班级');
+
+      if (!studentsToExport || studentsToExport.length === 0) {
+        showToast('⚠️ 当前尚无名单，请先录入学生姓名后再导出！', 'warning');
+        return;
+      }
+
+      const studentData = studentsToExport.map(s => ({
+        name: s.name,
+        pickCount: 0,
+        isLeave: false
+      }));
+
+      // 构建自注入种子数据脚本，让导出的 HTML 拷到任何无网、新电脑上开箱自带本班名单
+      const seedScript = `
+<script id="embedded-class-data">
+  (function() {
+    try {
+      const defaultData = {
+        students: ${JSON.stringify(studentData)},
+        history: [],
+        noRepeat: false,
+        isRosterLocked: false,
+        hideSidebar: false,
+        className: ${JSON.stringify(className)}
+      };
+      localStorage.setItem('CLASS_RANDOM_PICKER_DASHBOARD_V2', JSON.stringify(defaultData));
+    } catch(e) {}
+  })();
+<\/script>`;
+
+      let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      // 清除旧的注入种子（若有）
+      htmlDoc = htmlDoc.replace(/<script id="embedded-class-data">[\s\S]*?<\/script>/g, '');
+
+      // 注入新班级种子数据
+      if (htmlDoc.includes('</head>')) {
+        htmlDoc = htmlDoc.replace('</head>', seedScript + '\n</head>');
+      } else {
+        htmlDoc = seedScript + '\n' + htmlDoc;
+      }
+
+      // 清除弹窗激活状态及临时吐司
+      htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
+      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
+
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${className}-点名.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`🎉 已成功导出专属文件：【${className}-点名.html】！拷到任何电脑直接打开即用！`, 'success', 4000);
+    }
+
+    // 顶部导航栏导出按钮
+    const btnExportNav = document.getElementById('btn-export-standalone');
+    if (btnExportNav) {
+      btnExportNav.addEventListener('click', () => {
+        exportCurrentClassAsHtml();
+      });
+    }
+
+    // 弹窗内快捷导出独立网页按钮
+    const btnExportModal = document.getElementById('btn-export-from-modal');
+    if (btnExportModal) {
+      btnExportModal.addEventListener('click', () => {
+        const selectedItems = previewList.filter(item => item.selected);
+        const className = document.getElementById('new-class-name').value.trim() || '新授课班级';
+        if (selectedItems.length === 0 && (!currentStudents || currentStudents.length === 0)) {
+          showToast('请先选择或录入要导出的学生名单', 'warning');
+          return;
+        }
+        const exportList = selectedItems.length > 0 
+          ? selectedItems.map(item => ({ name: item.name, pickCount: 0 }))
+          : currentStudents;
+        exportCurrentClassAsHtml(exportList, className);
+      });
+    }
+
+    // 保存选中录入的名册
     document.getElementById('btn-save-import').addEventListener('click', () => {
       const selectedItems = previewList.filter(item => item.selected);
       if (selectedItems.length === 0) {
-        showToast('请至少勾选一位要导入的同学', 'warning');
+        showToast('请至少勾选一位要录入的同学', 'warning');
         return;
       }
       const className = document.getElementById('new-class-name').value.trim() || '新授课班级';
-      currentStudents = selectedItems.map(item => ({ name: item.name, pickCount: 0 }));
+      currentStudents = selectedItems.map(item => ({ name: item.name, pickCount: 0, isLeave: false }));
       document.getElementById('current-class-name').textContent = className;
-      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击开始';
+      document.getElementById('hero-name-text').textContent = '准备就绪 · 点击抽选';
       renderStudentMatrix();
       updateDashboardStats();
       syncLockStateUI();
       saveState();
       document.getElementById('modal-import').classList.remove('active');
-      showToast(`成功导入《${className}》共 ${currentStudents.length} 名同学！`, 'success', 3500);
+      showToast(`成功录入《${className}》共 ${currentStudents.length} 名同学！`, 'success', 3500);
     });
 
-    // 统计重置
+    // 统计重置 (清零记录)
     document.getElementById('btn-reset-pool').addEventListener('click', () => {
-      if (!confirm('确定要清空并重置当前的所有互动记录吗？')) return;
+      if (!confirm('确定要清零全班本次的所有点名记录吗？（学生名单与请假状态将保持保留）')) return;
       currentStudents.forEach(s => s.pickCount = 0);
       pickHistory = [];
+      lastPickedNames = [];
+      syncUndoButtonUI();
       renderStudentMatrix();
       updateDashboardStats();
       saveState();
-      showToast('统计次数及历史记录已清空', 'success');
+      showToast('已清零本次点名记录，开始新的一课！', 'success');
     });
 
     // ========================================================================

@@ -47,8 +47,4 @@ const outPathCn = path.join(__dirname, outNameCn);
 fs.writeFileSync(outPathCn, cleanHtml, 'utf8');
 console.log(`Successfully generated standalone HTML file: ${outNameCn} (${(cleanHtml.length / 1024).toFixed(1)} KB)`);
 
-const outNameEn = 'Interactive-Classroom-Pro-Standalone.html';
-const outPathEn = path.join(__dirname, outNameEn);
-fs.writeFileSync(outPathEn, cleanHtml, 'utf8');
-console.log(`Successfully generated standalone HTML file: ${outNameEn} (${(cleanHtml.length / 1024).toFixed(1)} KB)`);
 
