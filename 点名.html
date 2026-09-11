@@ -553,12 +553,23 @@ html, body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  grid-auto-rows: 38px;
+  grid-template-columns: repeat(10, 1fr);
+  grid-auto-rows: 1fr;
   gap: 7px;
   padding: 4px 2px;
   overflow-y: auto;
-  align-content: start;
+}
+
+@media (max-width: 960px) {
+  .student-matrix {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .student-matrix {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .student-matrix:has(.empty-roster-placeholder) {
@@ -592,31 +603,33 @@ html, body {
 
 .matrix-cell {
   position: relative;
-  height: 38px;
-  border-radius: 7px;
-  font-size: 0.88rem;
+  height: 100%;
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+  font-size: clamp(0.96rem, 1.15vw, 1.15rem);
   font-weight: 700;
   background: var(--bg-primary);
-  border: 1px solid var(--card-border);
+  border: 1.5px solid var(--card-border);
   color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 6px;
+  padding: 0 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: all 0.15s ease;
+  transition: all 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
   user-select: none;
 }
 
 .matrix-cell:hover {
-  border-color: var(--accent-border);
+  border-color: var(--accent-primary);
   background: var(--accent-light);
   color: var(--accent-primary);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px var(--card-shadow);
 }
 
 .matrix-cell.active-scan {
@@ -1823,8 +1836,7 @@ window.defaultClassName = "未导入名单";
 
 
 (function () {
-  'use strict';
-
+  'use strict';
   const SPEED_PRESETS = {
     slow:   { totalSteps: 32, baseInterval: 120, decelStep: 22 },
     normal: { totalSteps: 26, baseInterval: 75,  decelStep: 18 },
@@ -1847,8 +1859,7 @@ window.defaultClassName = "未导入名单";
   let currentTheme = 'light'; // 主题：light 或 dark
 
   let audioCtx = null;
-  let isOcrProcessing = false;
-
+  let isOcrProcessing = false;
   function initAudio() {
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1897,8 +1908,7 @@ window.defaultClassName = "未导入名单";
         osc.stop(startTime + 0.45);
       });
     } catch (e) {}
-  }
-
+  }
   function showToast(message, type = 'info', duration = 3000) {
     const container = document.getElementById('toast-container');
     if (!container) return;
@@ -1912,8 +1922,7 @@ window.defaultClassName = "未导入名单";
       toast.style.transition = 'all 0.25s ease';
       setTimeout(() => toast.remove(), 250);
     }, duration);
-  }
-
+  }
   function applyTheme(theme) {
     currentTheme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', currentTheme);
@@ -1940,8 +1949,7 @@ window.defaultClassName = "未导入名单";
     const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
     applyTheme(nextTheme);
     showToast(nextTheme === 'dark' ? '已切换为深色模式' : '已切换为浅色模式', 'info', 1500);
-  }
-
+  }
   function saveState() {
     try {
       const payload = {
@@ -1996,13 +2004,11 @@ window.defaultClassName = "未导入名单";
     }
   }
 
-  function loadState() {
-
+  function loadState() {
     let initialData = null;
     if (typeof window.__INITIAL_CLASS_DATA__ === 'object' && window.__INITIAL_CLASS_DATA__ !== null) {
       initialData = window.__INITIAL_CLASS_DATA__;
-    }
-
+    }
     try {
       const savedTheme = (initialData && initialData.theme) || localStorage.getItem(THEME_STORAGE_KEY);
       if (savedTheme) {
@@ -2060,8 +2066,7 @@ window.defaultClassName = "未导入名单";
           return;
         }
       }
-    } catch (e) {}
-
+    } catch (e) {}
     initEmptyState();
   }
 
@@ -2137,8 +2142,7 @@ window.defaultClassName = "未导入名单";
         </div>
       `;
     }).join('');
-  }
-
+  }
   function updateDashboardStats() {
     const activeStudents = currentStudents.filter(s => !s.isLeave);
     const leaveCount = currentStudents.filter(s => s.isLeave).length;
@@ -2166,16 +2170,14 @@ window.defaultClassName = "未导入名单";
     const elBar = document.getElementById('progress-bar-fill');
     if (elBar) {
       elBar.style.width = coverage + '%';
-    }
-
+    }
     let maxS = null;
     activeStudents.forEach(s => {
       if (s.pickCount > 0) {
         if (!maxS || s.pickCount > maxS.pickCount) maxS = s;
       }
     });
-    document.getElementById('stat-max-student').textContent = maxS ? `${maxS.name} (${maxS.pickCount}次)` : '-';
-
+    document.getElementById('stat-max-student').textContent = maxS ? `${maxS.name} (${maxS.pickCount}次)` : '-';
     const sorted = activeStudents.slice().sort((a, b) => (b.pickCount || 0) - (a.pickCount || 0)).slice(0, 5);
     const topContainer = document.getElementById('top-list-container');
     if (topContainer) {
@@ -2190,8 +2192,7 @@ window.defaultClassName = "未导入名单";
           </div>
         `).join('');
       }
-    }
-
+    }
     const logContainer = document.getElementById('history-log-container');
     if (logContainer) {
       const recent = pickHistory.slice(-15).reverse();
@@ -2206,26 +2207,21 @@ window.defaultClassName = "未导入名单";
         `).join('');
       }
     }
-  }
-
-
-
+  }
   function startQuantumDraw() {
     if (isSpinning) return;
     if (currentStudents.length === 0) {
       showToast('请先导入班级学生名单', 'warning');
       tryOpenImportModal();
       return;
-    }
-
+    }
     const activeIndices = currentStudents.map((s, i) => (!s.isLeave ? i : -1)).filter(i => i !== -1);
     if (activeIndices.length === 0) {
       showToast('当前全员均已标记为请假，无在席学生可抽取', 'warning');
       return;
     }
 
-    initAudio();
-
+    initAudio();
     let eligibleIndices = [];
     if (noRepeat) {
       currentStudents.forEach((s, idx) => {
@@ -2258,8 +2254,7 @@ window.defaultClassName = "未导入名单";
       <span>正在抽取...</span>
     `;
 
-    const elDisplayBox = document.getElementById('name-display-box');
-
+    const elDisplayBox = document.getElementById('name-display-box');
     const winners = [];
     const poolCopy = eligibleIndices.slice();
     for (let i = 0; i < drawCount && poolCopy.length > 0; i++) {
@@ -2270,22 +2265,19 @@ window.defaultClassName = "未导入名单";
     const config = SPEED_PRESETS[speedMode] || SPEED_PRESETS.normal;
     let step = 0;
     let elapsed = 0;
-    let lastTick = 0;
-
+    let lastTick = 0;
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
 
     function drawTick() {
       elapsed += 16;
-      let interval = config.baseInterval;
-
+      let interval = config.baseInterval;
       if (step >= config.decelStep) {
         const decelRatio = (step - config.decelStep) / (config.totalSteps - config.decelStep);
         interval = config.baseInterval + decelRatio * decelRatio * 350;
       }
 
       if (elapsed - lastTick >= interval) {
-        lastTick = elapsed;
-
+        lastTick = elapsed;
         let scanIdx;
         if (step >= config.totalSteps - 3 && winners.length === 1) {
           scanIdx = winners[0];
@@ -2307,8 +2299,7 @@ window.defaultClassName = "未导入名单";
           `;
         }
 
-        playTick();
-
+        playTick();
         document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
         const cell = document.getElementById(`matrix-cell-${scanIdx}`);
         if (cell) {
@@ -2326,8 +2317,7 @@ window.defaultClassName = "未导入名单";
     }
 
     requestAnimationFrame(drawTick);
-  }
-
+  }
   function finishQuantumDraw(winnerIndices) {
     const elDisplayBox = document.getElementById('name-display-box');
     const pill = document.getElementById('stage-status-pill');
@@ -2360,8 +2350,7 @@ window.defaultClassName = "未导入名单";
         <span class="status-dot" style="background-color:var(--win-color); box-shadow:0 0 6px var(--win-color);"></span>
         <span style="color:var(--win-color);">已选中组员名单</span>
       `;
-    }
-
+    }
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
     winnerIndices.forEach(idx => {
       const cell = document.getElementById(`matrix-cell-${idx}`);
@@ -2397,8 +2386,7 @@ window.defaultClassName = "未导入名单";
 
     const statusText = document.getElementById('stage-status-text');
     if (statusText) statusText.textContent = `已点中 · 累计第 ${pickHistory.length} 次`;
-  }
-
+  }
   function launchConfetti() {
     const canvas = document.getElementById('confetti-canvas');
     if (!canvas) return;
@@ -2449,10 +2437,7 @@ window.defaultClassName = "未导入名单";
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     animate();
-  }
-
-
-
+  }
 
   const NON_STUDENT_LABELS = new Set([
     '学号', '姓名', '学生姓名', '考生姓名', '学生', '名字', '姓名学号', '序号', '考号',
@@ -2480,18 +2465,12 @@ window.defaultClassName = "未导入名单";
   function normalizeCellToName(cell) {
     if (cell === null || cell === undefined) return '';
     let s = String(cell).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
-    if (!s) return '';
-
-    s = s.replace(/([\u4e00-\u9fa5])\s*[•\.\*·・]\s*([\u4e00-\u9fa5])/g, '$1·$2');
-
-    s = s.replace(/[\(\（\[\【\{][^\)\）\]\】\}]*[\)\）\]\】\}]/g, ' ');
-
-    s = s.replace(/[-_/:：\s]+(第[一二三四五六七八九十\d]组)?(语文|数学|英语|外语|物理|化学|生物|政治|历史|地理|体育|美术|音乐|信息|道法|综合)?(课代表|科代表|组长|委员|副班长|班长|学委|体委|团支书|值日生|请假|借读|缺席|男生|女生|男|女|无)$/g, '');
-
-    s = s.replace(/^(\d+[\.\、\-\_\:\：\s\)\]\】]+|[①②③④⑤⑥⑦⑧⑨⑩\(\（\[\【]\d+[\)\）\]\】\.\、\-\s]*|第?\d+[名号个]?[\.\、\:\：\s]*)/g, '');
-
-    s = s.replace(/[\s\u3000\u00A0]+/g, '');
-
+    if (!s) return '';
+    s = s.replace(/([\u4e00-\u9fa5])\s*[•\.\*·・]\s*([\u4e00-\u9fa5])/g, '$1·$2');
+    s = s.replace(/[\(\（\[\【\{][^\)\）\]\】\}]*[\)\）\]\】\}]/g, ' ');
+    s = s.replace(/[-_/:：\s]+(第[一二三四五六七八九十\d]组)?(语文|数学|英语|外语|物理|化学|生物|政治|历史|地理|体育|美术|音乐|信息|道法|综合)?(课代表|科代表|组长|委员|副班长|班长|学委|体委|团支书|值日生|请假|借读|缺席|男生|女生|男|女|无)$/g, '');
+    s = s.replace(/^(\d+[\.\、\-\_\:\：\s\)\]\】]+|[①②③④⑤⑥⑦⑧⑨⑩\(\（\[\【]\d+[\)\）\]\】\.\、\-\s]*|第?\d+[名号个]?[\.\、\:\：\s]*)/g, '');
+    s = s.replace(/[\s\u3000\u00A0]+/g, '');
     s = s.replace(/[\d\+\-\、\)\）\]\】\:\：\_]+/g, '');
     s = s.replace(/[,，。;；/\\|!！?？~～'\"“”‘’\[\]\{\}]/g, '');
     return s.trim();
@@ -2501,20 +2480,17 @@ window.defaultClassName = "未导入名单";
     const s = normalizeCellToName(raw);
     if (!s || s.length < 2 || s.length > 6) return false;
     if (NON_STUDENT_LABELS.has(s)) return false;
-    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注|讲桌|讲台)/.test(s)) return false;
-
+    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注|讲桌|讲台)/.test(s)) return false;
     if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})?$/.test(s)) return true;
     return false;
-  }
-
+  }
   function parseRows(rows) {
     if (!rows || rows.length === 0) return [];
     const seen = new Set();
     const names = [];
 
     const maxCols = rows.reduce((max, r) => Array.isArray(r) ? Math.max(max, r.length) : max, 0);
-    if (maxCols === 0) return [];
-
+    if (maxCols === 0) return [];
     const headerCols = new Set();
     const searchLimit = Math.min(25, rows.length);
 
@@ -2543,8 +2519,7 @@ window.defaultClassName = "未导入名单";
         });
       });
       if (names.length >= 2) return names;
-    }
-
+    }
     const colScores = new Array(maxCols).fill(0);
     const colTotal = new Array(maxCols).fill(0);
     rows.forEach(row => {
@@ -2557,8 +2532,7 @@ window.defaultClassName = "未导入名单";
           }
         }
       });
-    });
-
+    });
     const candidateCols = [];
     colScores.forEach((score, c) => {
       if (score >= 2 && score / (colTotal[c] || 1) >= 0.35) {
@@ -2580,8 +2554,7 @@ window.defaultClassName = "未导入名单";
         });
       });
       if (names.length >= 2) return names;
-    }
-
+    }
     rows.forEach(row => {
       if (!Array.isArray(row)) return;
       row.forEach(cell => {
@@ -2594,11 +2567,9 @@ window.defaultClassName = "未导入名单";
     });
 
     return names;
-  }
-
+  }
   function smartCleanText(text) {
-    if (!text) return [];
-
+    if (!text) return [];
     const tokens = text
       .split(/[\r\n,，、;；/\\|\t\s]+/)
       .map(t => t.trim())
@@ -2616,8 +2587,7 @@ window.defaultClassName = "未导入名单";
     });
 
     return names;
-  }
-
+  }
   function readTextFileWithEncoding(file, callback) {
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -2637,8 +2607,7 @@ window.defaultClassName = "未导入名单";
       callback(text);
     };
     reader.readAsArrayBuffer(file);
-  }
-
+  }
   function handleFileImport(file) {
     if (!file) return;
     const name = file.name;
@@ -2671,8 +2640,7 @@ window.defaultClassName = "未导入名单";
         }
       };
       reader.readAsArrayBuffer(file);
-    } else {
-
+    } else {
       readTextFileWithEncoding(file, (text) => {
         const parsed = smartCleanText(text);
         if (parsed.length > 0) {
@@ -2683,13 +2651,11 @@ window.defaultClassName = "未导入名单";
         }
       });
     }
-  }
-
+  }
   function preprocessImageForOcr(imageSource) {
     const canvas = document.createElement('canvas');
     let width = imageSource.naturalWidth || imageSource.width || 800;
-    let height = imageSource.naturalHeight || imageSource.height || 600;
-
+    let height = imageSource.naturalHeight || imageSource.height || 600;
     const maxDim = 2400;
     const minDim = 1200;
     let scale = 1;
@@ -2707,8 +2673,7 @@ window.defaultClassName = "未导入名单";
 
     try {
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imgData.data;
-
+      const data = imgData.data;
       let minGray = 255;
       let maxGray = 0;
       const grays = new Uint8Array(data.length / 4);
@@ -2718,8 +2683,7 @@ window.defaultClassName = "未导入名单";
         grays[i / 4] = g;
         if (g < minGray) minGray = g;
         if (g > maxGray) maxGray = g;
-      }
-
+      }
       const range = maxGray - minGray;
       if (range > 35) {
         for (let i = 0; i < data.length; i += 4) {
@@ -2736,23 +2700,19 @@ window.defaultClassName = "未导入名单";
     }
 
     return canvas;
-  }
-
+  }
   function parseOcrRosterText(rawText) {
-    if (!rawText) return [];
-
+    if (!rawText) return [];
     let text = rawText
       .replace(/[\u200B-\u200D\uFEFF]/g, '')
       .replace(/[\[\]\|丨!¡_\—\-\+\=\#\$\^\~`\/\\]/g, ' ')
-      .replace(/[\(\)（）\{\}\<\>\:：；;\,\，\.\。\?？\!！\'\"“”‘’]/g, ' ');
-
+      .replace(/[\(\)（）\{\}\<\>\:：；;\,\，\.\。\?？\!！\'\"“”‘’]/g, ' ');
     const rawTokens = text.split(/\s+/).map(t => t.trim()).filter(Boolean);
     const candidates = [];
     const seen = new Set();
 
     function addCandidate(token) {
-      if (!token) return;
-
+      if (!token) return;
       const matches = token.match(/[\u4e00-\u9fa5]{2,4}/g);
       if (!matches) return;
       for (const m of matches) {
@@ -2767,8 +2727,7 @@ window.defaultClassName = "未导入名单";
 
     rawTokens.forEach(t => addCandidate(t));
     return candidates;
-  }
-
+  }
   async function handleImageOcr(file) {
     if (!file) return;
     if (isOcrProcessing) {
@@ -2784,8 +2743,7 @@ window.defaultClassName = "未导入名单";
     const statusPercent = document.getElementById('ocr-status-percent');
     const progressFill = document.getElementById('ocr-progress-fill');
     const rawContainer = document.getElementById('ocr-raw-container');
-    const rawTextarea = document.getElementById('ocr-raw-textarea');
-
+    const rawTextarea = document.getElementById('ocr-raw-textarea');
     const objectUrl = URL.createObjectURL(file);
     if (imgPreview) imgPreview.src = objectUrl;
     if (dropzone) dropzone.style.display = 'none';
@@ -2828,8 +2786,7 @@ window.defaultClassName = "未导入名单";
             if (progressFill) progressFill.style.width = `${pct}%`;
           }
         }
-      });
-
+      });
       await worker.setParameters({
         tessedit_pageseg_mode: '11'
       });
@@ -2841,11 +2798,9 @@ window.defaultClassName = "未导入名单";
 
       if (statusText) statusText.textContent = '识别完成，已提取名单！';
       if (statusPercent) statusPercent.textContent = '100%';
-      if (progressFill) progressFill.style.width = '100%';
-
+      if (progressFill) progressFill.style.width = '100%';
       if (rawTextarea) rawTextarea.value = text.trim();
-      if (rawContainer) rawContainer.style.display = 'block';
-
+      if (rawContainer) rawContainer.style.display = 'block';
       const extracted = parseOcrRosterText(text);
 
       setTimeout(() => {
@@ -2865,8 +2820,7 @@ window.defaultClassName = "未导入名单";
       if (rawContainer) rawContainer.style.display = 'block';
       showToast('图片识别遇到异常，可在上方文本框直接输入名单', 'warning', 3500);
     }
-  }
-
+  }
   let previewList = [];
 
   function showImportPreview(names) {
@@ -2901,23 +2855,17 @@ window.defaultClassName = "未导入名单";
         <span class="preview-chip-delete" data-delete-idx="${idx}" title="从导入列表中移除">×</span>
       </div>
     `).join('');
-  }
-
-
-
-  function bindEvents() {
-
+  }
+  function bindEvents() {
     document.getElementById('btn-start-draw').addEventListener('click', () => {
       startQuantumDraw();
-    });
-
+    });
     const btnTheme = document.getElementById('btn-toggle-theme');
     if (btnTheme) {
       btnTheme.addEventListener('click', () => {
         toggleTheme();
       });
-    }
-
+    }
     const btnShowSide = document.getElementById('btn-show-sidebar');
     const btnHideSide = document.getElementById('btn-hide-sidebar');
     if (btnShowSide) {
@@ -2935,8 +2883,7 @@ window.defaultClassName = "未导入名单";
         saveState();
         showToast('已开启单栏大字模式', 'info', 1500);
       });
-    }
-
+    }
     const matrixContainer = document.getElementById('student-matrix');
     if (matrixContainer) {
       matrixContainer.addEventListener('click', (e) => {
@@ -2956,8 +2903,7 @@ window.defaultClassName = "未导入名单";
         updateDashboardStats();
         saveState();
       });
-    }
-
+    }
     document.querySelectorAll('[data-count]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-count]').forEach(b => b.classList.remove('active'));
@@ -2965,8 +2911,7 @@ window.defaultClassName = "未导入名单";
         drawCount = parseInt(btn.dataset.count, 10) || 1;
         showToast(`已设置为 ${drawCount}人 模式`, 'info');
       });
-    });
-
+    });
     document.querySelectorAll('[data-speed]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active'));
@@ -2974,8 +2919,7 @@ window.defaultClassName = "未导入名单";
         speedMode = btn.dataset.speed;
         showToast(`滚动节奏已调整为: ${btn.textContent.trim()}`, 'info', 1500);
       });
-    });
-
+    });
     const btnRep = document.getElementById('mode-repeat');
     if (btnRep) {
       btnRep.addEventListener('click', function () {
@@ -2996,8 +2940,7 @@ window.defaultClassName = "未导入名单";
         saveState();
         showToast('已设置为：轮流抽查 (不重复)', 'info');
       });
-    }
-
+    }
     document.getElementById('btn-toggle-audio').addEventListener('click', () => {
       audioEnabled = !audioEnabled;
       const icon = document.getElementById('audio-icon');
@@ -3017,8 +2960,7 @@ window.defaultClassName = "未导入名单";
         `;
         showToast('音效已静音', 'info');
       }
-    });
-
+    });
     const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
     if (btnFullscreen) {
       btnFullscreen.addEventListener('click', () => {
@@ -3030,8 +2972,7 @@ window.defaultClassName = "未导入名单";
           if (document.exitFullscreen) document.exitFullscreen();
         }
       });
-    }
-
+    }
     const btnLock = document.getElementById('btn-lock-roster');
     if (btnLock) {
       btnLock.addEventListener('click', () => {
@@ -3040,12 +2981,10 @@ window.defaultClassName = "未导入名单";
         saveState();
         showToast('已开启锁定模式', 'info', 2000);
       });
-    }
-
+    }
     document.getElementById('btn-open-import').addEventListener('click', () => {
       tryOpenImportModal();
-    });
-
+    });
     const secretZone = document.getElementById('secret-unlock-zone');
     let stealthHoldTimer = null;
 
@@ -3082,8 +3021,7 @@ window.defaultClassName = "未导入名单";
       window.addEventListener('mouseup', () => {
         clearTimeout(stealthHoldTimer);
       });
-    }
-
+    }
     const elSwitchClass = document.getElementById('btn-switch-class');
     elSwitchClass.addEventListener('click', (e) => {
       if (isRosterLocked) {
@@ -3092,8 +3030,7 @@ window.defaultClassName = "未导入名单";
         return;
       }
       tryOpenImportModal();
-    });
-
+    });
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey && (e.key === 'l' || e.key === 'L')) || e.key === 'F2') {
         e.preventDefault();
@@ -3102,8 +3039,7 @@ window.defaultClassName = "未导入名单";
         saveState();
         showToast(isRosterLocked ? '已开启锁定模式' : '已解除锁定模式', 'info', 1500);
       }
-    });
-
+    });
     document.getElementById('btn-open-settings').addEventListener('click', () => {
       document.getElementById('modal-settings').classList.add('active');
     });
@@ -3126,8 +3062,7 @@ window.defaultClassName = "未导入名单";
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
       }
-    });
-
+    });
     document.querySelectorAll('[data-import-tab]').forEach(tab => {
       tab.addEventListener('click', () => {
         const mode = tab.dataset.importTab;
@@ -3139,8 +3074,7 @@ window.defaultClassName = "未导入名单";
         document.getElementById('import-panel-paste').classList.toggle('hidden', mode !== 'paste');
         document.getElementById('import-panel-ocr').classList.toggle('hidden', mode !== 'ocr');
       });
-    });
-
+    });
     const btnClearRoster = document.getElementById('btn-clear-roster');
     if (btnClearRoster) {
       btnClearRoster.addEventListener('click', (e) => {
@@ -3151,8 +3085,7 @@ window.defaultClassName = "未导入名单";
         document.getElementById('modal-import').classList.remove('active');
         showToast('已清空当前名单', 'info');
       });
-    }
-
+    }
     const dropzone = document.getElementById('dropzone-area');
     const fileInput = document.getElementById('file-input');
     dropzone.addEventListener('click', () => fileInput.click());
@@ -3170,13 +3103,11 @@ window.defaultClassName = "未导入名单";
     });
     fileInput.addEventListener('change', (e) => {
       if (e.target.files[0]) handleFileImport(e.target.files[0]);
-    });
-
+    });
     document.getElementById('btn-parse-paste').addEventListener('click', () => {
       const parsed = smartCleanText(document.getElementById('paste-textarea').value);
       showImportPreview(parsed);
-    });
-
+    });
     const ocrDropzone = document.getElementById('ocr-dropzone-area');
     const ocrFileInput = document.getElementById('file-input-ocr');
     if (ocrDropzone && ocrFileInput) {
@@ -3196,15 +3127,13 @@ window.defaultClassName = "未导入名单";
       ocrFileInput.addEventListener('change', (e) => {
         if (e.target.files[0]) handleImageOcr(e.target.files[0]);
       });
-    }
-
+    }
     const btnOcrReupload = document.getElementById('btn-ocr-reupload');
     if (btnOcrReupload && ocrFileInput) {
       btnOcrReupload.addEventListener('click', () => {
         ocrFileInput.click();
       });
-    }
-
+    }
     const btnReparseOcr = document.getElementById('btn-reparse-ocr');
     if (btnReparseOcr) {
       btnReparseOcr.addEventListener('click', () => {
@@ -3223,8 +3152,7 @@ window.defaultClassName = "未导入名单";
           showToast('未能从文本中提取到有效学生姓名，请核对文字', 'warning', 3000);
         }
       });
-    }
-
+    }
     window.addEventListener('paste', (e) => {
       const modalImport = document.getElementById('modal-import');
       if (!modalImport || !modalImport.classList.contains('active')) return;
@@ -3242,8 +3170,7 @@ window.defaultClassName = "未导入名单";
           }
         }
       }
-    });
-
+    });
     const previewCloud = document.getElementById('preview-cloud');
     if (previewCloud) {
       previewCloud.addEventListener('click', (e) => {
@@ -3311,8 +3238,7 @@ window.defaultClassName = "未导入名单";
           handleCustomAddName();
         }
       });
-    }
-
+    }
     function exportCurrentClassAsHtml(overrideStudents, overrideClassName) {
       const studentsToExport = overrideStudents || currentStudents;
       const className = overrideClassName || (document.getElementById('current-class-name').textContent.trim() || '班级');
@@ -3326,8 +3252,7 @@ window.defaultClassName = "未导入名单";
         name: s.name,
         pickCount: 0,
         isLeave: false
-      }));
-
+      }));
       const seedScript = `
 <script id="embedded-class-data">
   window.__INITIAL_CLASS_DATA__ = {
@@ -3345,21 +3270,16 @@ window.defaultClassName = "未导入名单";
   } catch(e) {}
 <\/script>`;
 
-      let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-
-      htmlDoc = htmlDoc.replace(/<script id="embedded-class-data">[\s\S]*?<\/script>/g, '');
-
-      htmlDoc = htmlDoc.replace(/<html([^>]*?)(\s+data-theme="[^"]*")?([^>]*)>/i, `<html$1 data-theme="${currentTheme}"$3>`);
-
+      let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      htmlDoc = htmlDoc.replace(/<script id="embedded-class-data">[\s\S]*?<\/script>/g, '');
+      htmlDoc = htmlDoc.replace(/<html([^>]*?)(\s+data-theme="[^"]*")?([^>]*)>/i, `<html$1 data-theme="${currentTheme}"$3>`);
       if (htmlDoc.includes('</head>')) {
         htmlDoc = htmlDoc.replace('</head>', seedScript + '\n</head>');
       } else {
         htmlDoc = seedScript + '\n' + htmlDoc;
-      }
-
+      }
       htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
-      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
-
+      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
       htmlDoc = htmlDoc.replace(/<script\b[^>]*id=["']engine-xlsx-lib["'][^>]*>[\s\S]*?<\/script>/gi, '');
       htmlDoc = htmlDoc.replace(/<script\b[^>]*tesseract[^>]*>[\s\S]*?<\/script>/gi, '');
 
@@ -3374,15 +3294,13 @@ window.defaultClassName = "未导入名单";
       URL.revokeObjectURL(url);
 
       showToast(`已生成班级专属点名文件：【${className}-点名.html】`, 'info', 3500);
-    }
-
+    }
     const btnExportNav = document.getElementById('btn-export-standalone');
     if (btnExportNav) {
       btnExportNav.addEventListener('click', () => {
         exportCurrentClassAsHtml();
       });
-    }
-
+    }
     const btnExportModal = document.getElementById('btn-export-from-modal');
     if (btnExportModal) {
       btnExportModal.addEventListener('click', () => {
@@ -3397,8 +3315,7 @@ window.defaultClassName = "未导入名单";
           : currentStudents;
         exportCurrentClassAsHtml(exportList, className);
       });
-    }
-
+    }
     document.getElementById('btn-save-import').addEventListener('click', () => {
       const selectedItems = previewList.filter(item => item.selected);
       if (selectedItems.length === 0) {
@@ -3415,8 +3332,7 @@ window.defaultClassName = "未导入名单";
       saveState();
       document.getElementById('modal-import').classList.remove('active');
       showToast(`已导入《${className}》共 ${currentStudents.length} 位同学`, 'info', 3000);
-    });
-
+    });
     document.getElementById('btn-reset-pool').addEventListener('click', () => {
       if (!confirm('确定要清空本次的所有点名记录吗？（学生名单与请假状态将保持保留）')) return;
       currentStudents.forEach(s => s.pickCount = 0);
@@ -3426,12 +3342,10 @@ window.defaultClassName = "未导入名单";
       updateDashboardStats();
       saveState();
       showToast('已清空本次点名记录', 'info');
-    });
-
+    });
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      const code = e.keyCode || e.which;
-
+      const code = e.keyCode || e.which;
       if (code === 32 || code === 34 || code === 40 || code === 13) {
         e.preventDefault();
         startQuantumDraw();
