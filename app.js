@@ -294,6 +294,7 @@
     document.getElementById('grid-student-count').textContent = currentStudents.length;
 
     if (currentStudents.length === 0) {
+      container.style.gridTemplateRows = '';
       container.innerHTML = `
         <div class="empty-roster-placeholder" id="btn-trigger-import-empty">
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -308,6 +309,11 @@
       }
       return;
     }
+
+    const rowCount = Math.max(1, Math.ceil(currentStudents.length / 10));
+    container.style.gridTemplateRows = `repeat(${rowCount}, minmax(0, 1fr))`;
+    container.style.overflowX = 'hidden';
+    container.style.overflowY = rowCount > 8 ? 'auto' : 'hidden';
 
     container.innerHTML = currentStudents.map((s, idx) => {
       const isPicked = s.pickCount > 0;
