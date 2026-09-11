@@ -1437,30 +1437,29 @@ html, body {
   color: var(--accent-primary);
 }
 
-/* 右下角极微专属署名 (保持原字体大小与低调质感) */
+/* 右下角极微专属署名 (彩蛋级隐蔽) */
 .author-signature-right {
   position: fixed;
   bottom: 3px;
   right: 8px;
-  font-size: 8.5px;
+  font-size: 8px;
   font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
-  color: rgba(255, 255, 255, 0.15);
-  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.05);
+  letter-spacing: 0.3px;
   user-select: none;
   pointer-events: auto;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.35s ease, text-shadow 0.35s ease;
   z-index: 100;
   cursor: default;
 }
 
 [data-theme="light"] .author-signature-right {
-  color: rgba(0, 0, 0, 0.22);
+  color: rgba(0, 0, 0, 0.05);
 }
 
 .author-signature-right:hover {
   color: var(--accent-primary);
   text-shadow: 0 0 6px var(--accent-border);
-  transform: translateY(-1px);
 }
 
 /* 针对矮屏幕、小分辨率白板及小窗口的自适应优化，彻底杜绝元素碰撞与名单遮蔽 */
@@ -1537,5 +1536,221 @@ html, body {
     top: auto !important;
     left: auto !important;
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   手机 / 窄屏竖屏适配 (≤ 768px)
+   允许页面纵向滚动，仪表盘改单列，底部点名按钮吸底常驻
+   ========================================================================== */
+@media (max-width: 768px) {
+  html, body {
+    overflow: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app-container {
+    height: auto;
+    max-height: none;
+    min-height: 100vh;
+    overflow: visible;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  /* 顶栏：允许换行，按钮收缩 */
+  .header-bar {
+    height: auto;
+    max-height: none;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .brand-section {
+    flex: 1;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* 上方区：单列堆叠，名单先于榜单 */
+  .main-dashboard-grid {
+    height: auto;
+    max-height: none;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .hero-stage-card {
+    min-height: 120px;
+    height: 132px;
+  }
+  .hero-name-text {
+    font-size: clamp(1.8rem, 8.5vw, 2.6rem);
+  }
+  .sidebar-panel-group {
+    height: auto;
+    overflow: visible;
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel-section {
+    max-height: 190px;
+  }
+
+  /* 名单矩阵：解除固定高度，改为页面自然滚动 */
+  .roster-matrix-container {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+  .student-matrix {
+    overflow-y: visible;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .matrix-cell {
+    max-height: none;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+  .roster-tip {
+    display: none;
+  }
+
+  /* 底部控制台：吸底悬浮，点名按钮随时可按 */
+  .bottom-control-deck {
+    position: sticky;
+    bottom: 8px;
+    height: auto;
+    min-height: 48px;
+    padding: 6px 10px;
+    gap: 8px;
+    z-index: 50;
+  }
+  .minimal-stats-left,
+  .minimal-stats-right {
+    width: auto;
+    min-width: 0;
+  }
+  .stats-label {
+    font-size: 0.7rem;
+  }
+  .btn-main-draw {
+    height: 40px;
+    padding: 0 20px;
+    font-size: 0.92rem;
+  }
+
+  /* 弹窗：满宽可滚动 */
+  .modal-card {
+    width: 96%;
+    max-width: none;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    padding: 13px 16px;
+  }
+  .modal-import-card .modal-body {
+    padding: 14px 14px;
+  }
+  .settings-body {
+    padding: 16px 14px;
+    gap: 14px;
+  }
+  .import-tab-nav {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .import-tab-nav .btn {
+    font-size: 0.76rem;
+    padding: 6px 8px;
+  }
+  .preview-footer {
+    justify-content: stretch;
+  }
+  .preview-footer .class-name-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 触屏体验：消除双击缩放延迟与点按高亮 */
+  .btn,
+  .btn-main-draw,
+  .matrix-cell,
+  .config-btn,
+  .close-btn,
+  .preview-chip {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 防止 iOS 聚焦输入框时强制放大页面 */
+  .custom-name-input,
+  .class-name-input,
+  .import-textarea,
+  .ocr-raw-textarea {
+    font-size: 16px;
+  }
+
+  .toast-container {
+    right: 10px;
+    bottom: 72px;
+    left: 10px;
+    align-items: stretch;
+  }
+}
+
+/* 超窄屏（≤ 420px）：矩阵进一步降为 3 列 */
+@media (max-width: 420px) {
+  .student-matrix {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .matrix-cell {
+    min-height: 46px;
+    font-size: 0.95rem;
+  }
+  .sidebar-panel-group {
+    grid-template-columns: 1fr;
+  }
+  .panel-section {
+    max-height: 150px;
+  }
+  .top-actions .btn span:not(.lock-text) {
+    display: none;
+  }
+  .top-actions #btn-open-import span {
+    display: inline;
+  }
+}
+
+/* 手机横屏（矮宽屏）：沿用紧凑大屏规则即可，仅微调上区高度 */
+@media (max-height: 480px) and (max-width: 920px) {
+  .main-dashboard-grid {
+    height: 26vh;
+    min-height: 96px;
+  }
+  .hero-stage-card {
+    height: 100%;
+    min-height: 96px;
+  }
+  .hero-name-text {
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
   }
 }

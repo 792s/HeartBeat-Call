@@ -1430,25 +1430,24 @@ html, body {
   position: fixed;
   bottom: 3px;
   right: 8px;
-  font-size: 8.5px;
+  font-size: 8px;
   font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
-  color: rgba(255, 255, 255, 0.15);
-  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.05);
+  letter-spacing: 0.3px;
   user-select: none;
   pointer-events: auto;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.35s ease, text-shadow 0.35s ease;
   z-index: 100;
   cursor: default;
 }
 
 [data-theme="light"] .author-signature-right {
-  color: rgba(0, 0, 0, 0.22);
+  color: rgba(0, 0, 0, 0.05);
 }
 
 .author-signature-right:hover {
   color: var(--accent-primary);
   text-shadow: 0 0 6px var(--accent-border);
-  transform: translateY(-1px);
 }
 
 
@@ -1525,6 +1524,219 @@ html, body {
     top: auto !important;
     left: auto !important;
     transform: none !important;
+  }
+}
+
+
+@media (max-width: 768px) {
+  html, body {
+    overflow: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app-container {
+    height: auto;
+    max-height: none;
+    min-height: 100vh;
+    overflow: visible;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  
+  .header-bar {
+    height: auto;
+    max-height: none;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .brand-section {
+    flex: 1;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  
+  .main-dashboard-grid {
+    height: auto;
+    max-height: none;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .hero-stage-card {
+    min-height: 120px;
+    height: 132px;
+  }
+  .hero-name-text {
+    font-size: clamp(1.8rem, 8.5vw, 2.6rem);
+  }
+  .sidebar-panel-group {
+    height: auto;
+    overflow: visible;
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel-section {
+    max-height: 190px;
+  }
+
+  
+  .roster-matrix-container {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+  .student-matrix {
+    overflow-y: visible;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .matrix-cell {
+    max-height: none;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+  .roster-tip {
+    display: none;
+  }
+
+  
+  .bottom-control-deck {
+    position: sticky;
+    bottom: 8px;
+    height: auto;
+    min-height: 48px;
+    padding: 6px 10px;
+    gap: 8px;
+    z-index: 50;
+  }
+  .minimal-stats-left,
+  .minimal-stats-right {
+    width: auto;
+    min-width: 0;
+  }
+  .stats-label {
+    font-size: 0.7rem;
+  }
+  .btn-main-draw {
+    height: 40px;
+    padding: 0 20px;
+    font-size: 0.92rem;
+  }
+
+  
+  .modal-card {
+    width: 96%;
+    max-width: none;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    padding: 13px 16px;
+  }
+  .modal-import-card .modal-body {
+    padding: 14px 14px;
+  }
+  .settings-body {
+    padding: 16px 14px;
+    gap: 14px;
+  }
+  .import-tab-nav {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .import-tab-nav .btn {
+    font-size: 0.76rem;
+    padding: 6px 8px;
+  }
+  .preview-footer {
+    justify-content: stretch;
+  }
+  .preview-footer .class-name-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  
+  .btn,
+  .btn-main-draw,
+  .matrix-cell,
+  .config-btn,
+  .close-btn,
+  .preview-chip {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  
+  .custom-name-input,
+  .class-name-input,
+  .import-textarea,
+  .ocr-raw-textarea {
+    font-size: 16px;
+  }
+
+  .toast-container {
+    right: 10px;
+    bottom: 72px;
+    left: 10px;
+    align-items: stretch;
+  }
+}
+
+
+@media (max-width: 420px) {
+  .student-matrix {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .matrix-cell {
+    min-height: 46px;
+    font-size: 0.95rem;
+  }
+  .sidebar-panel-group {
+    grid-template-columns: 1fr;
+  }
+  .panel-section {
+    max-height: 150px;
+  }
+  .top-actions .btn span:not(.lock-text) {
+    display: none;
+  }
+  .top-actions #btn-open-import span {
+    display: inline;
+  }
+}
+
+
+@media (max-height: 480px) and (max-width: 920px) {
+  .main-dashboard-grid {
+    height: 26vh;
+    min-height: 96px;
+  }
+  .hero-stage-card {
+    height: 100%;
+    min-height: 96px;
+  }
+  .hero-name-text {
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
   }
 }
 
@@ -1855,7 +2067,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
         
         <div id="import-panel-paste" class="hidden">
-          <textarea id="paste-textarea" class="import-textarea" placeholder="支持直接粘贴微信群、文档或表格复制的内容，例如：&#10;1. 张三 (已请假)&#10;2. 李四 [班长]&#10;3. 王五&#10;赵六、钱七、孙八"></textarea>
+          <textarea id="paste-textarea" class="import-textarea" placeholder="支持直接粘贴微信群、文档或表格复制的内容，例如：&#10;1. 张三 (已请假)&#10;2. 李四 [班长]&#10;3. 王五&#10;赵六、钱七、孙八&#10;提示：少数民族姓名请自带间隔号，如 买买提·艾山"></textarea>
           <div class="paste-action-bar">
             <button class="btn btn-primary" id="btn-parse-paste">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
@@ -1879,7 +2091,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
               </svg>
             </div>
             <h3 class="dropzone-title">点击选择或拖放名单照片 / 截图至此</h3>
-            <p class="dropzone-desc">支持纸质花名册拍照、手机相册或电脑屏幕截图（支持按 Ctrl+V 直接粘贴）</p>
+            <p class="dropzone-desc">支持纸质花名册拍照、手机相册或电脑屏幕截图（支持按 Ctrl+V 直接粘贴）<br>首次识别需联网下载汉字引擎数据，下载后识别在本机完成；离线环境请改用表格或粘贴导入</p>
           </div>
 
           
@@ -1953,11 +2165,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   </div>
 
   <script>
-window.defaultClass15Students = [];
-window.studentList = [];
-window.defaultClassName = "未导入名单";
-
-
 
 
 (function () {
@@ -2092,23 +2299,27 @@ window.defaultClassName = "未导入名单";
   function syncLockStateUI() {
     const btnImport = document.getElementById('btn-open-import');
     const btnLock = document.getElementById('btn-lock-roster');
+    const btnExport = document.getElementById('btn-export-standalone');
     const secretZone = document.getElementById('secret-unlock-zone');
     if (!btnImport || !btnLock) return;
 
     if (!currentStudents || currentStudents.length === 0) {
       btnLock.style.display = 'none';
       btnImport.style.display = 'inline-flex';
+      if (btnExport) btnExport.style.display = 'inline-flex';
       if (secretZone) secretZone.style.display = 'none';
       return;
     }
 
     if (isRosterLocked) {
       btnImport.style.display = 'none';
-      btnLock.style.display = 'none';
+      btnLock.style.display = 'none';
+      if (btnExport) btnExport.style.display = 'none';
       if (secretZone) secretZone.style.display = 'block';
     } else {
       btnImport.style.display = 'inline-flex';
       btnLock.style.display = 'inline-flex';
+      if (btnExport) btnExport.style.display = 'inline-flex';
       if (secretZone) secretZone.style.display = 'none';
     }
   }
@@ -2399,11 +2610,15 @@ window.defaultClassName = "未导入名单";
     const config = SPEED_PRESETS[speedMode] || SPEED_PRESETS.normal;
     let step = 0;
     let elapsed = 0;
-    let lastTick = 0;
+    let lastTick = 0;
+    let lastFrameTime = performance.now();
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
 
-    function drawTick() {
-      elapsed += 16;
+    function drawTick(now) {
+      if (typeof now !== 'number') now = performance.now();
+      const frameDelta = Math.min(64, now - lastFrameTime);
+      lastFrameTime = now;
+      elapsed += frameDelta;
       let interval = config.baseInterval;
       if (step >= config.decelStep) {
         const decelRatio = (step - config.decelStep) / (config.totalSteps - config.decelStep);
@@ -2484,12 +2699,15 @@ window.defaultClassName = "未导入名单";
         <span class="status-dot" style="background-color:var(--win-color); box-shadow:0 0 6px var(--win-color);"></span>
         <span style="color:var(--win-color);">已选中组员名单</span>
       `;
-    }
+    }
+    renderStudentMatrix();
+    updateDashboardStats();
+    saveState();
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
     winnerIndices.forEach(idx => {
       const cell = document.getElementById(`matrix-cell-${idx}`);
       if (cell) {
-        cell.classList.add('picked', 'active-scan');
+        cell.classList.add('active-scan');
         if (typeof gsap !== 'undefined') {
           gsap.fromTo(cell, { scale: 1.25 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
         }
@@ -2503,10 +2721,6 @@ window.defaultClassName = "未导入名单";
     if (typeof gsap !== 'undefined' && heroText) {
       gsap.fromTo(heroText, { scale: 1.15 }, { scale: 1, duration: 0.5, ease: 'back.out(1.8)' });
     }
-
-    renderStudentMatrix();
-    updateDashboardStats();
-    saveState();
 
     const btnStart = document.getElementById('btn-start-draw');
     btnStart.disabled = false;
@@ -2611,8 +2825,8 @@ window.defaultClassName = "未导入名单";
   }
 
   function isRealStudentName(raw) {
-    const s = normalizeCellToName(raw);
-    if (!s || s.length < 2 || s.length > 6) return false;
+    const s = normalizeCellToName(raw);
+    if (!s || s.length < 2 || s.length > 14) return false;
     if (NON_STUDENT_LABELS.has(s)) return false;
     if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注|讲桌|讲台)/.test(s)) return false;
     if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})?$/.test(s)) return true;
@@ -2745,7 +2959,11 @@ window.defaultClassName = "未导入名单";
   function handleFileImport(file) {
     if (!file) return;
     const name = file.name;
-    const ext = name.substring(name.lastIndexOf('.')).toLowerCase();
+    const ext = name.substring(name.lastIndexOf('.')).toLowerCase();
+    if ((ext === '.xlsx' || ext === '.xls') && typeof XLSX === 'undefined') {
+      showToast('当前为轻量班级版，未内置表格引擎：请导入 TXT/CSV 文件，或使用【粘贴名单文本】', 'warning', 4500);
+      return;
+    }
 
     if ((ext === '.xlsx' || ext === '.xls' || ext === '.csv') && typeof XLSX !== 'undefined') {
       const reader = new FileReader();
@@ -2805,35 +3023,108 @@ window.defaultClassName = "未导入名单";
     const ctx = canvas.getContext('2d');
     ctx.drawImage(imageSource, 0, 0, canvas.width, canvas.height);
 
-    try {
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imgData.data;
-      let minGray = 255;
-      let maxGray = 0;
-      const grays = new Uint8Array(data.length / 4);
-
-      for (let i = 0; i < data.length; i += 4) {
-        const g = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) | 0;
-        grays[i / 4] = g;
-        if (g < minGray) minGray = g;
-        if (g > maxGray) maxGray = g;
+    try {
+      let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let grays = toGrayArray(imgData.data, canvas.width, canvas.height);
+      const skew = detectSkewAngle(grays, canvas.width, canvas.height);
+      if (Math.abs(skew) >= 0.75) {
+        const rotated = rotateCanvasBy(canvas, skew);
+        canvas.width = rotated.width;
+        canvas.height = rotated.height;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(rotated, 0, 0);
+        imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        grays = toGrayArray(imgData.data, canvas.width, canvas.height);
       }
-      const range = maxGray - minGray;
-      if (range > 35) {
-        for (let i = 0; i < data.length; i += 4) {
-          const g = grays[i / 4];
-          const stretched = Math.min(255, Math.max(0, ((g - minGray) / range) * 255));
-          data[i] = stretched;
-          data[i + 1] = stretched;
-          data[i + 2] = stretched;
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
+      const binary = adaptiveBinarize(grays, canvas.width, canvas.height);
+      imgData.data.set(binary);
+      ctx.putImageData(imgData, 0, 0);
     } catch (e) {
       console.warn('Canvas preprocess skipped:', e);
     }
 
     return canvas;
+  }
+
+  function toGrayArray(rgba, w, h) {
+    const n = w * h;
+    const grays = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const o = i * 4;
+      grays[i] = (rgba[o] * 0.299 + rgba[o + 1] * 0.587 + rgba[o + 2] * 0.114) | 0;
+    }
+    return grays;
+  }
+
+  function rotateCanvasBy(srcCanvas, deg) {
+    const rad = deg * Math.PI / 180;
+    const w = srcCanvas.width, h = srcCanvas.height;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const c = out.getContext('2d');
+    c.translate(w / 2, h / 2);
+    c.rotate(rad);
+    c.translate(-w / 2, -h / 2);
+    c.drawImage(srcCanvas, 0, 0);
+    return out;
+  }
+  function detectSkewAngle(grays, w, h) {
+    let bestAngle = 0;
+    let bestScore = -1;
+    const cx = w / 2, cy = h / 2;
+    const nbins = 512;
+    const diag = Math.ceil(Math.sqrt(w * w + h * h));
+    const binScale = nbins / diag;
+    for (let deg = -6; deg <= 6.01; deg += 1.5) {
+      const rad = deg * Math.PI / 180;
+      const sin = Math.sin(rad), cos = Math.cos(rad);
+      const bins = new Float64Array(nbins);
+      let count = 0;
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          if (grays[y * w + x] < 128) {
+            const dx = x - cx, dy = y - cy;
+            const b = Math.round((dx * sin + dy * cos) * binScale + nbins / 2);
+            if (b >= 0 && b < nbins) { bins[b]++; count++; }
+          }
+        }
+      }
+      if (!count) continue;
+      const mean = count / nbins;
+      let v = 0;
+      for (let i = 0; i < nbins; i++) { const d = bins[i] - mean; v += d * d; }
+      if (v > bestScore) { bestScore = v; bestAngle = deg; }
+    }
+    return bestAngle;
+  }
+  function adaptiveBinarize(grays, w, h) {
+    const out = new Uint8ClampedArray(w * h * 4);
+    const win = Math.max(15, (w / 32) | 0) | 1;
+    const half = win >> 1;
+    const C = 12;
+    const iw = w + 1;
+    const integral = new Float64Array(iw * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < w; x++) {
+        rowSum += grays[y * w + x];
+        integral[(y + 1) * iw + (x + 1)] = integral[y * iw + (x + 1)] + rowSum;
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - half), y1 = Math.min(h - 1, y + half);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - half), x1 = Math.min(w - 1, x + half);
+        const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+        const sum = integral[(y1 + 1) * iw + (x1 + 1)] - integral[y0 * iw + (x1 + 1)]
+                  - integral[(y1 + 1) * iw + x0] + integral[y0 * iw + x0];
+        const v = grays[y * w + x] < (sum / area) - C ? 0 : 255;
+        const o = (y * w + x) * 4;
+        out[o] = v; out[o + 1] = v; out[o + 2] = v; out[o + 3] = 255;
+      }
+    }
+    return out;
   }
   function parseOcrRosterText(rawText) {
     if (!rawText) return [];
@@ -2847,8 +3138,28 @@ window.defaultClassName = "未导入名单";
 
     function addCandidate(token) {
       if (!token) return;
+      if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})+$/.test(token)) {
+        if (!NON_STUDENT_LABELS.has(token) && !seen.has(token)) {
+          seen.add(token);
+          candidates.push(token);
+        }
+        return;
+      }
       const matches = token.match(/[\u4e00-\u9fa5]{2,4}/g);
-      if (!matches) return;
+      if (!matches) return;
+      if (
+        matches.length === 2 &&
+        token.length === matches[0].length + matches[1].length &&
+        token.length <= 9 &&
+        (matches[0].length >= 3 || matches[1].length >= 3)
+      ) {
+        const merged = `${matches[0]}·${matches[1]}`;
+        if (!NON_STUDENT_LABELS.has(merged) && !seen.has(merged)) {
+          seen.add(merged);
+          candidates.push(merged);
+        }
+        return;
+      }
       for (const m of matches) {
         if (NON_STUDENT_LABELS.has(m)) continue;
         if (/^共\d+/.test(m) || /^[男女]\d+/.test(m) || /^第\d+/.test(m)) continue;
@@ -2866,6 +3177,10 @@ window.defaultClassName = "未导入名单";
     if (!file) return;
     if (isOcrProcessing) {
       showToast('正在识别图片中，请稍候', 'warning');
+      return;
+    }
+    if (typeof Tesseract === 'undefined') {
+      showToast('文字识别引擎未加载（离线或轻量班级版不可用），请改用表格导入或粘贴文本', 'warning', 4500);
       return;
     }
 
@@ -2889,14 +3204,6 @@ window.defaultClassName = "未导入名单";
 
     isOcrProcessing = true;
 
-    if (typeof Tesseract === 'undefined') {
-      isOcrProcessing = false;
-      if (statusBox) statusBox.style.display = 'none';
-      if (rawContainer) rawContainer.style.display = 'block';
-      showToast('文字识别组件加载中，请稍后重试或直接复制粘贴名单', 'warning', 4000);
-      return;
-    }
-
     try {
       const img = new Image();
       await new Promise((resolve, reject) => {
@@ -2912,9 +3219,10 @@ window.defaultClassName = "未导入名单";
 
       if (statusText) statusText.textContent = '正在加载汉字识别引擎...';
       if (statusPercent) statusPercent.textContent = '30%';
-      if (progressFill) progressFill.style.width = '30%';
+      if (progressFill) progressFill.style.width = '30%';
       let bestText = '';
       let bestNames = [];
+      const canvasesToTry = [processedCanvas];
 
       for (const psm of ['6', '11']) {
         const worker = await Tesseract.createWorker('chi_sim', 1, {
@@ -2936,17 +3244,26 @@ window.defaultClassName = "未导入名单";
           tessedit_pageseg_mode: psm
         });
 
-        const res = await worker.recognize(processedCanvas);
-        await worker.terminate();
+        for (const cv of canvasesToTry) {
+          const res = await worker.recognize(cv);
+          const text = res.data.text || '';
+          const names = parseOcrRosterText(text);
+          if (names.length > bestNames.length) {
+            bestText = text;
+            bestNames = names;
+          }
+        }
 
-        const text = res.data.text || '';
-        const names = parseOcrRosterText(text);
-
-        if (names.length > bestNames.length) {
-          bestText = text;
-          bestNames = names;
-        }
-        if (psm === '6' && names.length >= 15) break;
+        await worker.terminate();
+        if (psm === '6' && bestNames.length >= 15) break;
+        if (psm === '6' && canvasesToTry.length === 1) {
+          if (statusText) statusText.textContent = '正向识别率低，正在尝试其他照片方向...';
+          canvasesToTry.push(
+            rotateCanvasBy(processedCanvas, 90),
+            rotateCanvasBy(processedCanvas, 180),
+            rotateCanvasBy(processedCanvas, 270)
+          );
+        }
       }
 
       if (statusText) statusText.textContent = '识别完成，已提取名单！';
@@ -3366,9 +3683,9 @@ window.defaultClassName = "未导入名单";
     function handleCustomAddName() {
       if (!inputAddCustom) return;
       const raw = inputAddCustom.value.trim();
-      const n = normalizeCellToName(raw);
-      if (!n || n.length < 2) {
-        showToast('请输入有效学生姓名', 'warning');
+      const n = normalizeCellToName(raw);
+      if (!n || !/^[\u4e00-\u9fa5·]{2,14}$/.test(n)) {
+        showToast('请输入 2-14 位中文姓名（少数民族姓名可用 · 间隔）', 'warning');
         return;
       }
       if (previewList.some(item => item.name === n)) {
@@ -3390,7 +3707,69 @@ window.defaultClassName = "未导入名单";
           handleCustomAddName();
         }
       });
-    }
+    }
+  function findRealHeadCloseIndex(html) {
+    let i = 0;
+    const openRe = /<script\b/gi;
+    const closeRe = /<\/script\s*>/gi;
+    const headRe = /<\/head\s*>/gi;
+    while (i < html.length) {
+      openRe.lastIndex = i;
+      headRe.lastIndex = i;
+      const so = openRe.exec(html);
+      const hc = headRe.exec(html);
+      if (!hc) return -1;
+      if (!so || so.index > hc.index) return hc.index;
+      closeRe.lastIndex = so.index;
+      const sc = closeRe.exec(html);
+      if (!sc) return -1;
+      i = sc.index + sc[0].length;
+    }
+    return -1;
+  }
+  function removeScriptBlocks(html, tagTest) {
+    let out = '';
+    let i = 0;
+    const openRe = /<script\b[^>]*>/gi;
+    const closeRe = /<\/script\s*>/gi;
+    for (;;) {
+      openRe.lastIndex = i;
+      const om = openRe.exec(html);
+      if (!om) { out += html.slice(i); break; }
+      closeRe.lastIndex = om.index + om[0].length;
+      const cm = closeRe.exec(html);
+      const end = cm ? cm.index + cm[0].length : html.length;
+      if (tagTest(om[0])) {
+        out += html.slice(i, om.index);
+      } else {
+        out += html.slice(i, end);
+      }
+      i = end;
+    }
+    return out;
+  }
+  function removeButtonBlocks(html, tagTest) {
+    let out = '';
+    let i = 0;
+    const openRe = /<button\b[^>]*>/gi;
+    const closeRe = /<\/button\s*>/gi;
+    for (;;) {
+      openRe.lastIndex = i;
+      const om = openRe.exec(html);
+      if (!om) { out += html.slice(i); break; }
+      closeRe.lastIndex = om.index + om[0].length;
+      const cm = closeRe.exec(html);
+      const end = cm ? cm.index + cm[0].length : html.length;
+      if (tagTest(om[0])) {
+        out += html.slice(i, om.index);
+      } else {
+        out += html.slice(i, end);
+      }
+      i = end;
+    }
+    return out;
+  }
+
     function exportCurrentClassAsHtml(overrideStudents, overrideClassName) {
       const studentsToExport = overrideStudents || currentStudents;
       const className = overrideClassName || (document.getElementById('current-class-name').textContent.trim() || '班级');
@@ -3423,31 +3802,36 @@ window.defaultClassName = "未导入名单";
 <\/script>`;
 
       let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      htmlDoc = htmlDoc.replace(/<script id="embedded-class-data">[\s\S]*?<\/script>/g, '');
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /id=["']embedded-class-data["']/.test(tag));
       htmlDoc = htmlDoc.replace(/<html([^>]*?)(\s+data-theme="[^"]*")?([^>]*)>/i, `<html$1 data-theme="${currentTheme}"$3>`);
-      if (htmlDoc.includes('</head>')) {
-        htmlDoc = htmlDoc.replace('</head>', seedScript + '\n</head>');
+      const headCloseIdx = findRealHeadCloseIndex(htmlDoc);
+      if (headCloseIdx >= 0) {
+        htmlDoc = htmlDoc.slice(0, headCloseIdx) + seedScript + '\n' + htmlDoc.slice(headCloseIdx);
       } else {
         htmlDoc = seedScript + '\n' + htmlDoc;
       }
       htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
-      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
-      htmlDoc = htmlDoc.replace(/<script\b[^>]*id=["']engine-xlsx-lib["'][^>]*>[\s\S]*?<\/script>/gi, '');
-      htmlDoc = htmlDoc.replace(/<script\b[^>]*tesseract[^>]*>[\s\S]*?<\/script>/gi, '');
-      htmlDoc = htmlDoc.replace(/<script\b[^>]*gsap[^>]*>[\s\S]*?<\/script>/gi, '');
+      htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /id=["']engine-xlsx-lib["']/.test(tag));
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /tesseract/i.test(tag));
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /gsap/i.test(tag));
+      htmlDoc = removeButtonBlocks(htmlDoc, tag => /data-import-tab=["']ocr["']/.test(tag));
+      htmlDoc = removeButtonBlocks(htmlDoc, tag => /id=["']btn-export-standalone["']/.test(tag));
+      htmlDoc = removeButtonBlocks(htmlDoc, tag => /id=["']btn-export-from-modal["']/.test(tag));
       htmlDoc = htmlDoc.replace(/\n{3,}/g, '\n\n');
 
       const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `${className}-点名.html`;
+      a.href = url;
+      const safeClassName = className.replace(/[\\\/:\*\?"<>\|\r\n]/g, '').trim() || '我的班级';
+      a.download = `${safeClassName}-点名.html`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast(`已生成班级专属点名文件：【${className}-点名.html】`, 'info', 3500);
+      showToast(`已生成班级专属点名文件：【${safeClassName}-点名.html】`, 'info', 3500);
     }
     const btnExportNav = document.getElementById('btn-export-standalone');
     if (btnExportNav) {
@@ -3496,6 +3880,13 @@ window.defaultClassName = "未导入名单";
       updateDashboardStats();
       saveState();
       showToast('已清空本次点名记录', 'info');
+    });
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (currentStudents.length > 0) renderStudentMatrix();
+      }, 200);
     });
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;

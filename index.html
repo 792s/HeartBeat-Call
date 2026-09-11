@@ -313,7 +313,7 @@
 
         <!-- 页签 2：文本粘贴 -->
         <div id="import-panel-paste" class="hidden">
-          <textarea id="paste-textarea" class="import-textarea" placeholder="支持直接粘贴微信群、文档或表格复制的内容，例如：&#10;1. 张三 (已请假)&#10;2. 李四 [班长]&#10;3. 王五&#10;赵六、钱七、孙八"></textarea>
+          <textarea id="paste-textarea" class="import-textarea" placeholder="支持直接粘贴微信群、文档或表格复制的内容，例如：&#10;1. 张三 (已请假)&#10;2. 李四 [班长]&#10;3. 王五&#10;赵六、钱七、孙八&#10;提示：少数民族姓名请自带间隔号，如 买买提·艾山"></textarea>
           <div class="paste-action-bar">
             <button class="btn btn-primary" id="btn-parse-paste">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
@@ -337,7 +337,7 @@
               </svg>
             </div>
             <h3 class="dropzone-title">点击选择或拖放名单照片 / 截图至此</h3>
-            <p class="dropzone-desc">支持纸质花名册拍照、手机相册或电脑屏幕截图（支持按 Ctrl+V 直接粘贴）</p>
+            <p class="dropzone-desc">支持纸质花名册拍照、手机相册或电脑屏幕截图（支持按 Ctrl+V 直接粘贴）<br>首次识别需联网下载汉字引擎数据，下载后识别在本机完成；离线环境请改用表格或粘贴导入</p>
           </div>
 
           <!-- 图片预览与识别进度区 -->
@@ -410,7 +410,6 @@
     <span>Crafted with AI by shen</span>
   </div>
 
-  <script src="students.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

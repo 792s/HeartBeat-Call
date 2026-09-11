@@ -147,12 +147,14 @@
   function syncLockStateUI() {
     const btnImport = document.getElementById('btn-open-import');
     const btnLock = document.getElementById('btn-lock-roster');
+    const btnExport = document.getElementById('btn-export-standalone');
     const secretZone = document.getElementById('secret-unlock-zone');
     if (!btnImport || !btnLock) return;
 
     if (!currentStudents || currentStudents.length === 0) {
       btnLock.style.display = 'none';
       btnImport.style.display = 'inline-flex';
+      if (btnExport) btnExport.style.display = 'inline-flex';
       if (secretZone) secretZone.style.display = 'none';
       return;
     }
@@ -160,10 +162,13 @@
     if (isRosterLocked) {
       btnImport.style.display = 'none';
       btnLock.style.display = 'none';
+      // 锁定模式下同时隐藏导出入口，防止名单被随意导出带走
+      if (btnExport) btnExport.style.display = 'none';
       if (secretZone) secretZone.style.display = 'block';
     } else {
       btnImport.style.display = 'inline-flex';
       btnLock.style.display = 'inline-flex';
+      if (btnExport) btnExport.style.display = 'inline-flex';
       if (secretZone) secretZone.style.display = 'none';
     }
   }
@@ -478,12 +483,17 @@
     let step = 0;
     let elapsed = 0;
     let lastTick = 0;
+    let lastFrameTime = performance.now();
 
     // 清空上次高亮
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
 
-    function drawTick() {
-      elapsed += 16;
+    function drawTick(now) {
+      // 使用真实帧间隔计时，保证 60Hz / 120Hz / 144Hz 等不同刷新率屏幕滚动节奏一致
+      if (typeof now !== 'number') now = performance.now();
+      const frameDelta = Math.min(64, now - lastFrameTime);
+      lastFrameTime = now;
+      elapsed += frameDelta;
       let interval = config.baseInterval;
 
       // 指数阻尼减速
@@ -574,12 +584,18 @@
       `;
     }
 
+    // 先重建矩阵与统计数据，再对全新 DOM 上的中奖格子定格高亮，
+    // 避免高亮类与 gsap 动画作用在即将被 innerHTML 替换掉的旧节点上
+    renderStudentMatrix();
+    updateDashboardStats();
+    saveState();
+
     // 矩阵高光格定格
     document.querySelectorAll('.matrix-cell.active-scan').forEach(c => c.classList.remove('active-scan'));
     winnerIndices.forEach(idx => {
       const cell = document.getElementById(`matrix-cell-${idx}`);
       if (cell) {
-        cell.classList.add('picked', 'active-scan');
+        cell.classList.add('active-scan');
         if (typeof gsap !== 'undefined') {
           gsap.fromTo(cell, { scale: 1.25 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
         }
@@ -593,10 +609,6 @@
     if (typeof gsap !== 'undefined' && heroText) {
       gsap.fromTo(heroText, { scale: 1.15 }, { scale: 1, duration: 0.5, ease: 'back.out(1.8)' });
     }
-
-    renderStudentMatrix();
-    updateDashboardStats();
-    saveState();
 
     const btnStart = document.getElementById('btn-start-draw');
     btnStart.disabled = false;
@@ -714,7 +726,8 @@
 
   function isRealStudentName(raw) {
     const s = normalizeCellToName(raw);
-    if (!s || s.length < 2 || s.length > 6) return false;
+    // 上限 14 字：兼容 "买买提·艾山·吐尔逊" 等多段少数民族姓名（与下方正则规则一致）
+    if (!s || s.length < 2 || s.length > 14) return false;
     if (NON_STUDENT_LABELS.has(s)) return false;
     if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注|讲桌|讲台)/.test(s)) return false;
     // 纯中文名字 (2-5字)，或带间隔号的少数民族名字 (2-12字，如 买买提·艾山)
@@ -867,6 +880,12 @@
     const name = file.name;
     const ext = name.substring(name.lastIndexOf('.')).toLowerCase();
 
+    // 轻量班级版已移除表格引擎：选中 .xlsx/.xls 时给出明确降级引导，而不是当纯文本读出乱码
+    if ((ext === '.xlsx' || ext === '.xls') && typeof XLSX === 'undefined') {
+      showToast('当前为轻量班级版，未内置表格引擎：请导入 TXT/CSV 文件，或使用【粘贴名单文本】', 'warning', 4500);
+      return;
+    }
+
     if ((ext === '.xlsx' || ext === '.xls' || ext === '.csv') && typeof XLSX !== 'undefined') {
       const reader = new FileReader();
       reader.onload = function (e) {
@@ -931,38 +950,114 @@
     ctx.drawImage(imageSource, 0, 0, canvas.width, canvas.height);
 
     try {
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imgData.data;
-
-      // 统计灰度极值
-      let minGray = 255;
-      let maxGray = 0;
-      const grays = new Uint8Array(data.length / 4);
-
-      for (let i = 0; i < data.length; i += 4) {
-        const g = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) | 0;
-        grays[i / 4] = g;
-        if (g < minGray) minGray = g;
-        if (g > maxGray) maxGray = g;
+      // 1) 灰度化 + 倾斜检测：对手机随手拍的小角度倾斜做自动摆正
+      let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let grays = toGrayArray(imgData.data, canvas.width, canvas.height);
+      const skew = detectSkewAngle(grays, canvas.width, canvas.height);
+      if (Math.abs(skew) >= 0.75) {
+        const rotated = rotateCanvasBy(canvas, skew);
+        canvas.width = rotated.width;
+        canvas.height = rotated.height;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(rotated, 0, 0);
+        imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        grays = toGrayArray(imgData.data, canvas.width, canvas.height);
       }
 
-      // 温和对比度动态拉伸，避免粗暴二值化产生黑斑
-      const range = maxGray - minGray;
-      if (range > 35) {
-        for (let i = 0; i < data.length; i += 4) {
-          const g = grays[i / 4];
-          const stretched = Math.min(255, Math.max(0, ((g - minGray) / range) * 255));
-          data[i] = stretched;
-          data[i + 1] = stretched;
-          data[i + 2] = stretched;
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
+      // 2) 自适应局部二值化（积分图实现）：对抗光照不均、阴影与反光，比全局拉伸更适合手机拍照
+      const binary = adaptiveBinarize(grays, canvas.width, canvas.height);
+      imgData.data.set(binary);
+      ctx.putImageData(imgData, 0, 0);
     } catch (e) {
       console.warn('Canvas preprocess skipped:', e);
     }
 
     return canvas;
+  }
+
+  function toGrayArray(rgba, w, h) {
+    const n = w * h;
+    const grays = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const o = i * 4;
+      grays[i] = (rgba[o] * 0.299 + rgba[o + 1] * 0.587 + rgba[o + 2] * 0.114) | 0;
+    }
+    return grays;
+  }
+
+  function rotateCanvasBy(srcCanvas, deg) {
+    const rad = deg * Math.PI / 180;
+    const w = srcCanvas.width, h = srcCanvas.height;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const c = out.getContext('2d');
+    c.translate(w / 2, h / 2);
+    c.rotate(rad);
+    c.translate(-w / 2, -h / 2);
+    c.drawImage(srcCanvas, 0, 0);
+    return out;
+  }
+
+  // 投影剖面方差法估计倾斜角：角度使文字行投影越尖锐（方差越大），倾斜越被校正
+  function detectSkewAngle(grays, w, h) {
+    let bestAngle = 0;
+    let bestScore = -1;
+    const cx = w / 2, cy = h / 2;
+    const nbins = 512;
+    const diag = Math.ceil(Math.sqrt(w * w + h * h));
+    const binScale = nbins / diag;
+    for (let deg = -6; deg <= 6.01; deg += 1.5) {
+      const rad = deg * Math.PI / 180;
+      const sin = Math.sin(rad), cos = Math.cos(rad);
+      const bins = new Float64Array(nbins);
+      let count = 0;
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          if (grays[y * w + x] < 128) {
+            const dx = x - cx, dy = y - cy;
+            const b = Math.round((dx * sin + dy * cos) * binScale + nbins / 2);
+            if (b >= 0 && b < nbins) { bins[b]++; count++; }
+          }
+        }
+      }
+      if (!count) continue;
+      const mean = count / nbins;
+      let v = 0;
+      for (let i = 0; i < nbins; i++) { const d = bins[i] - mean; v += d * d; }
+      if (v > bestScore) { bestScore = v; bestAngle = deg; }
+    }
+    return bestAngle;
+  }
+
+  // 基于 integral image 的自适应均值阈值二值化（窗口约为宽度 1/32，偏移 C=12）
+  function adaptiveBinarize(grays, w, h) {
+    const out = new Uint8ClampedArray(w * h * 4);
+    const win = Math.max(15, (w / 32) | 0) | 1;
+    const half = win >> 1;
+    const C = 12;
+    const iw = w + 1;
+    const integral = new Float64Array(iw * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < w; x++) {
+        rowSum += grays[y * w + x];
+        integral[(y + 1) * iw + (x + 1)] = integral[y * iw + (x + 1)] + rowSum;
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - half), y1 = Math.min(h - 1, y + half);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - half), x1 = Math.min(w - 1, x + half);
+        const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+        const sum = integral[(y1 + 1) * iw + (x1 + 1)] - integral[y0 * iw + (x1 + 1)]
+                  - integral[(y1 + 1) * iw + x0] + integral[y0 * iw + x0];
+        const v = grays[y * w + x] < (sum / area) - C ? 0 : 255;
+        const o = (y * w + x) * 4;
+        out[o] = v; out[o + 1] = v; out[o + 2] = v; out[o + 3] = 255;
+      }
+    }
+    return out;
   }
 
   // --- OCR 花名册深度文本重构与清洗 (解决汉字间空格断字、过滤表头及杂质) ---
@@ -982,9 +1077,31 @@
 
     function addCandidate(token) {
       if (!token) return;
+      // 1. 含间隔号的少数民族姓名整体保留（如 买买提·艾山），不再按汉字段拆分
+      if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})+$/.test(token)) {
+        if (!NON_STUDENT_LABELS.has(token) && !seen.has(token)) {
+          seen.add(token);
+          candidates.push(token);
+        }
+        return;
+      }
       // 提取连续的 2-4 位纯中文汉字
       const matches = token.match(/[\u4e00-\u9fa5]{2,4}/g);
       if (!matches) return;
+      // 2. 无间隔号但恰好由两段组成的疑似少数民族姓名（OCR 丢失间隔号，如 买买提艾山），自动补间隔号还原
+      if (
+        matches.length === 2 &&
+        token.length === matches[0].length + matches[1].length &&
+        token.length <= 9 &&
+        (matches[0].length >= 3 || matches[1].length >= 3)
+      ) {
+        const merged = `${matches[0]}·${matches[1]}`;
+        if (!NON_STUDENT_LABELS.has(merged) && !seen.has(merged)) {
+          seen.add(merged);
+          candidates.push(merged);
+        }
+        return;
+      }
       for (const m of matches) {
         if (NON_STUDENT_LABELS.has(m)) continue;
         if (/^共\d+/.test(m) || /^[男女]\d+/.test(m) || /^第\d+/.test(m)) continue;
@@ -1004,6 +1121,12 @@
     if (!file) return;
     if (isOcrProcessing) {
       showToast('正在识别图片中，请稍候', 'warning');
+      return;
+    }
+
+    // 前置可用性检查：识别引擎脚本或离线环境缺失时直接引导，不再改动任何界面状态
+    if (typeof Tesseract === 'undefined') {
+      showToast('文字识别引擎未加载（离线或轻量班级版不可用），请改用表格导入或粘贴文本', 'warning', 4500);
       return;
     }
 
@@ -1029,14 +1152,6 @@
 
     isOcrProcessing = true;
 
-    if (typeof Tesseract === 'undefined') {
-      isOcrProcessing = false;
-      if (statusBox) statusBox.style.display = 'none';
-      if (rawContainer) rawContainer.style.display = 'block';
-      showToast('文字识别组件加载中，请稍后重试或直接复制粘贴名单', 'warning', 4000);
-      return;
-    }
-
     try {
       const img = new Image();
       await new Promise((resolve, reject) => {
@@ -1057,8 +1172,10 @@
       if (progressFill) progressFill.style.width = '30%';
 
       // 双模式识别：先用 PSM 6 (统一文本块，适合表格)，若结果不理想再用 PSM 11 (稀疏文本)
+      // 方向容错：若 0° 识别出的名字过少，自动补试 90°/180°/270°，应对横拍、倒拍的照片
       let bestText = '';
       let bestNames = [];
+      const canvasesToTry = [processedCanvas];
 
       for (const psm of ['6', '11']) {
         const worker = await Tesseract.createWorker('chi_sim', 1, {
@@ -1080,19 +1197,30 @@
           tessedit_pageseg_mode: psm
         });
 
-        const res = await worker.recognize(processedCanvas);
-        await worker.terminate();
-
-        const text = res.data.text || '';
-        const names = parseOcrRosterText(text);
-
-        if (names.length > bestNames.length) {
-          bestText = text;
-          bestNames = names;
+        for (const cv of canvasesToTry) {
+          const res = await worker.recognize(cv);
+          const text = res.data.text || '';
+          const names = parseOcrRosterText(text);
+          if (names.length > bestNames.length) {
+            bestText = text;
+            bestNames = names;
+          }
         }
 
+        await worker.terminate();
+
         // 如果 PSM 6 已经识别出足够多的名字，跳过 PSM 11
-        if (psm === '6' && names.length >= 15) break;
+        if (psm === '6' && bestNames.length >= 15) break;
+
+        // PSM 6 结果太少 → 追加 4 个方向画布，交给 PSM 11 逐个尝试
+        if (psm === '6' && canvasesToTry.length === 1) {
+          if (statusText) statusText.textContent = '正向识别率低，正在尝试其他照片方向...';
+          canvasesToTry.push(
+            rotateCanvasBy(processedCanvas, 90),
+            rotateCanvasBy(processedCanvas, 180),
+            rotateCanvasBy(processedCanvas, 270)
+          );
+        }
       }
 
       if (statusText) statusText.textContent = '识别完成，已提取名单！';
@@ -1568,8 +1696,9 @@
       if (!inputAddCustom) return;
       const raw = inputAddCustom.value.trim();
       const n = normalizeCellToName(raw);
-      if (!n || n.length < 2) {
-        showToast('请输入有效学生姓名', 'warning');
+      // 校验为纯中文姓名（2-14字，少数民族姓名可用 · 间隔），同时杜绝任意字符注入页面
+      if (!n || !/^[\u4e00-\u9fa5·]{2,14}$/.test(n)) {
+        showToast('请输入 2-14 位中文姓名（少数民族姓名可用 · 间隔）', 'warning');
         return;
       }
       if (previewList.some(item => item.name === n)) {
@@ -1594,6 +1723,76 @@
     }
 
     // --- 导出当前班级专属独立 HTML 网页 ---
+  // 在 HTML 字符串中定位真实文档级 </head> 的位置。
+  // 注意：内嵌的第三方库脚本文本（如 xlsx 的表格导出模板）中含 "</head>" 字样，
+  // 直接 replace('</head>') 会把种子错误注入库代码中间，故用状态机跳过 <script>...</script> 区段。
+  function findRealHeadCloseIndex(html) {
+    let i = 0;
+    const openRe = /<script\b/gi;
+    const closeRe = /<\/script\s*>/gi;
+    const headRe = /<\/head\s*>/gi;
+    while (i < html.length) {
+      openRe.lastIndex = i;
+      headRe.lastIndex = i;
+      const so = openRe.exec(html);
+      const hc = headRe.exec(html);
+      if (!hc) return -1;
+      if (!so || so.index > hc.index) return hc.index;
+      closeRe.lastIndex = so.index;
+      const sc = closeRe.exec(html);
+      if (!sc) return -1;
+      i = sc.index + sc[0].length;
+    }
+    return -1;
+  }
+
+  // 结构化移除 <script>…</script> 块：只把真正的文档级脚本标签视为元素逐对扫描，
+  // 绝不会匹配到内嵌 app.js 源码文本里的正则字面量（历史 bug：正则全文匹配曾把主脚本截断，导致导出文件整页空白失效）
+  function removeScriptBlocks(html, tagTest) {
+    let out = '';
+    let i = 0;
+    const openRe = /<script\b[^>]*>/gi;
+    const closeRe = /<\/script\s*>/gi;
+    for (;;) {
+      openRe.lastIndex = i;
+      const om = openRe.exec(html);
+      if (!om) { out += html.slice(i); break; }
+      closeRe.lastIndex = om.index + om[0].length;
+      const cm = closeRe.exec(html);
+      const end = cm ? cm.index + cm[0].length : html.length;
+      if (tagTest(om[0])) {
+        out += html.slice(i, om.index);
+      } else {
+        out += html.slice(i, end);
+      }
+      i = end;
+    }
+    return out;
+  }
+
+  // 同上：结构化移除 <button>…</button> 块
+  function removeButtonBlocks(html, tagTest) {
+    let out = '';
+    let i = 0;
+    const openRe = /<button\b[^>]*>/gi;
+    const closeRe = /<\/button\s*>/gi;
+    for (;;) {
+      openRe.lastIndex = i;
+      const om = openRe.exec(html);
+      if (!om) { out += html.slice(i); break; }
+      closeRe.lastIndex = om.index + om[0].length;
+      const cm = closeRe.exec(html);
+      const end = cm ? cm.index + cm[0].length : html.length;
+      if (tagTest(om[0])) {
+        out += html.slice(i, om.index);
+      } else {
+        out += html.slice(i, end);
+      }
+      i = end;
+    }
+    return out;
+  }
+
     function exportCurrentClassAsHtml(overrideStudents, overrideClassName) {
       const studentsToExport = overrideStudents || currentStudents;
       const className = overrideClassName || (document.getElementById('current-class-name').textContent.trim() || '班级');
@@ -1629,15 +1828,16 @@
 
       let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-      // 清除旧的注入种子
-      htmlDoc = htmlDoc.replace(/<script id="embedded-class-data">[\s\S]*?<\/script>/g, '');
+      // 清除旧的注入种子（结构化移除，避免误伤 app.js 源码文本中的模板字面量）
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /id=["']embedded-class-data["']/.test(tag));
 
       // 确保 html 包含当前主题
       htmlDoc = htmlDoc.replace(/<html([^>]*?)(\s+data-theme="[^"]*")?([^>]*)>/i, `<html$1 data-theme="${currentTheme}"$3>`);
 
-      // 注入新班级种子数据
-      if (htmlDoc.includes('</head>')) {
-        htmlDoc = htmlDoc.replace('</head>', seedScript + '\n</head>');
+      // 注入新班级种子数据（定位真实 </head>，避免误入内嵌库代码中间）
+      const headCloseIdx = findRealHeadCloseIndex(htmlDoc);
+      if (headCloseIdx >= 0) {
+        htmlDoc = htmlDoc.slice(0, headCloseIdx) + seedScript + '\n' + htmlDoc.slice(headCloseIdx);
       } else {
         htmlDoc = seedScript + '\n' + htmlDoc;
       }
@@ -1645,10 +1845,17 @@
       // 清除弹窗激活状态及临时吐司
       htmlDoc = htmlDoc.replace(/class="modal-backdrop active"/g, 'class="modal-backdrop"');
       htmlDoc = htmlDoc.replace(/<div class="toast[\s\S]*?<\/div>/g, '');
-      // 关键优化：移除大体积的表格解析引擎、OCR脚本和动画库，让导出的班级专属点名页面极致轻量，开箱即用
-      htmlDoc = htmlDoc.replace(/<script\b[^>]*id=["']engine-xlsx-lib["'][^>]*>[\s\S]*?<\/script>/gi, '');
-      htmlDoc = htmlDoc.replace(/<script\b[^>]*tesseract[^>]*>[\s\S]*?<\/script>/gi, '');
-      htmlDoc = htmlDoc.replace(/<script\b[^>]*gsap[^>]*>[\s\S]*?<\/script>/gi, '');
+      // 关键优化：移除大体积的表格解析引擎、OCR脚本和动画库，让导出的班级专属点名页面极致轻量，开箱即用。
+      // 必须用结构化扫描整块移除，不能用正则全文匹配——否则会误伤 app.js 源码文本中的同款正则字面量，截断主脚本。
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /id=["']engine-xlsx-lib["']/.test(tag));
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /tesseract/i.test(tag));
+      htmlDoc = removeScriptBlocks(htmlDoc, tag => /gsap/i.test(tag));
+      // 轻量班级版无 OCR 引擎，同步移除 OCR 页签入口，避免学生或老师误点后无响应
+      htmlDoc = removeButtonBlocks(htmlDoc, tag => /data-import-tab=["']ocr["']/.test(tag));
+      // 班级版是最终成品，移除"生成班级版"导出入口（顶部导航 + 导入弹窗内），
+      // 避免在轻量版里再嵌套导出造成混乱；如需新班级版请回母版操作
+      htmlDoc = removeButtonBlocks(htmlDoc, tag => /id=["']btn-export-standalone["']/.test(tag));
+      htmlDoc = removeButtonBlocks(htmlDoc, tag => /id=["']btn-export-from-modal["']/.test(tag));
       // 移除多余空行
       htmlDoc = htmlDoc.replace(/\n{3,}/g, '\n\n');
 
@@ -1656,13 +1863,15 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${className}-点名.html`;
+      // 消毒文件名中的非法字符，避免 Windows 下载失败或文件名异常
+      const safeClassName = className.replace(/[\\\/:\*\?"<>\|\r\n]/g, '').trim() || '我的班级';
+      a.download = `${safeClassName}-点名.html`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast(`已生成班级专属点名文件：【${className}-点名.html】`, 'info', 3500);
+      showToast(`已生成班级专属点名文件：【${safeClassName}-点名.html】`, 'info', 3500);
     }
 
     // 顶部导航栏导出按钮 (生成班级版)
@@ -1719,6 +1928,15 @@
       updateDashboardStats();
       saveState();
       showToast('已清空本次点名记录', 'info');
+    });
+
+    // 窗口尺寸 / 分辨率变化时，防抖重算名单矩阵的紧凑布局
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (currentStudents.length > 0) renderStudentMatrix();
+      }, 200);
     });
 
     // 翻页笔及键盘按键监听

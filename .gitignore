@@ -5,3 +5,10 @@ dist/
 tmp/
 tmp_xlsx/
 *.zip
+
+# 本地/隐私文件：不入库
+.workbuddy/
+名单1-打印版78人.txt
+名单2-手写座位表78人.txt
+打印名单78人-点名.html
+手写名单78人-点名.html
