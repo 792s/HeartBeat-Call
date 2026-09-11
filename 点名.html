@@ -2437,7 +2437,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       showToast('当前处于锁定模式，名单修改已被隐藏', 'warning');
       return;
     }
-    document.getElementById('modal-import').classList.add('active');
+    document.getElementById('modal-import').classList.add('active');
+    if (currentStudents.length > 0) {
+      liveEditRoster = true;
+      const previewBox = document.getElementById('import-preview-box');
+      previewList = currentStudents.map(s => ({ name: s.name, selected: true }));
+      if (previewBox) previewBox.style.display = 'block';
+      renderPreviewCloud();
+      const nameInput = document.getElementById('new-class-name');
+      const currentName = document.getElementById('current-class-name').textContent.trim();
+      if (nameInput && (!nameInput.value || nameInput.value === '我的班级')) {
+        nameInput.value = currentName || nameInput.value;
+      }
+    }
   }
 
   function renderStudentMatrix() {
@@ -3291,6 +3303,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
   }
   let previewList = [];
+  let liveEditRoster = false; // 核对区是否处于"直接编辑现有名单"模式：增删改立即生效，无需再点导入使用
 
   function showImportPreview(names) {
     if (!names || names.length === 0) {
@@ -3298,7 +3311,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       return;
     }
     const seen = new Set();
-    previewList = [];
+    previewList = [];
+    liveEditRoster = false;
     names.forEach(n => {
       if (!seen.has(n)) {
         seen.add(n);
@@ -3307,6 +3321,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     });
     document.getElementById('import-preview-box').style.display = 'block';
     renderPreviewCloud();
+  }
+  function applyLiveEdit() {
+    if (!liveEditRoster) return;
+    currentStudents = previewList
+      .filter(item => item.selected)
+      .map(item => {
+        const old = currentStudents.find(s => s.name === item.name);
+        return { name: item.name, pickCount: old ? old.pickCount : 0, isLeave: old ? !!old.isLeave : false };
+      });
+    renderStudentMatrix();
+    updateDashboardStats();
+    saveState();
   }
 
   function renderPreviewCloud() {
@@ -3647,8 +3673,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (delBtn) {
           e.stopPropagation();
           const idx = parseInt(delBtn.dataset.deleteIdx, 10);
+          const removedName = previewList[idx] ? previewList[idx].name : '';
           previewList.splice(idx, 1);
           renderPreviewCloud();
+          if (liveEditRoster) {
+            applyLiveEdit();
+            if (removedName) showToast(`已从名单移除「${removedName}」并立即生效`, 'info', 2000);
+          }
           return;
         }
         const chip = e.target.closest('[data-preview-idx]');
@@ -3657,6 +3688,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           if (previewList[idx]) {
             previewList[idx].selected = !previewList[idx].selected;
             renderPreviewCloud();
+            applyLiveEdit();
           }
         }
       });
@@ -3667,6 +3699,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       btnSelectAll.addEventListener('click', () => {
         previewList.forEach(item => item.selected = true);
         renderPreviewCloud();
+        applyLiveEdit();
       });
     }
 
@@ -3675,6 +3708,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       btnInvert.addEventListener('click', () => {
         previewList.forEach(item => item.selected = !item.selected);
         renderPreviewCloud();
+        applyLiveEdit();
       });
     }
 
@@ -3696,13 +3730,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       previewList.unshift({ name: n, selected: true });
       inputAddCustom.value = '';
       renderPreviewCloud();
-      showToast(`已添加同学「${n}」`, 'info', 1500);
+      if (liveEditRoster) {
+        applyLiveEdit();
+        showToast(`已添加「${n}」并立即生效`, 'info', 2000);
+      } else {
+        showToast(`已添加「${n}」，点【导入使用】后生效`, 'info', 2500);
+      }
     }
 
     if (btnAddCustom) btnAddCustom.addEventListener('click', handleCustomAddName);
     if (inputAddCustom) {
       inputAddCustom.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter') {
+          if (e.isComposing || e.keyCode === 229) return;
           e.preventDefault();
           handleCustomAddName();
         }

@@ -292,6 +292,22 @@
       return;
     }
     document.getElementById('modal-import').classList.add('active');
+
+    // 已有名单时，自动把当前名单带入核对区，并进入"实时编辑"模式：
+    // 添加 / 删除 / 取消勾选都会立即生效（背后名单卡片实时变化），无需再找确认按钮。
+    if (currentStudents.length > 0) {
+      liveEditRoster = true;
+      const previewBox = document.getElementById('import-preview-box');
+      previewList = currentStudents.map(s => ({ name: s.name, selected: true }));
+      if (previewBox) previewBox.style.display = 'block';
+      renderPreviewCloud();
+      // 班级名称输入框若为默认值，自动回填当前班级名，避免改完名单后班级名丢失
+      const nameInput = document.getElementById('new-class-name');
+      const currentName = document.getElementById('current-class-name').textContent.trim();
+      if (nameInput && (!nameInput.value || nameInput.value === '我的班级')) {
+        nameInput.value = currentName || nameInput.value;
+      }
+    }
   }
 
   function renderStudentMatrix() {
@@ -1252,6 +1268,7 @@
 
   // --- 导入预览台状态 ---
   let previewList = [];
+  let liveEditRoster = false; // 核对区是否处于"直接编辑现有名单"模式：增删改立即生效，无需再点导入使用
 
   function showImportPreview(names) {
     if (!names || names.length === 0) {
@@ -1260,6 +1277,8 @@
     }
     const seen = new Set();
     previewList = [];
+    // 解析导入的是"候选名单"，走暂存流程：核对后点【导入使用】才生效
+    liveEditRoster = false;
     names.forEach(n => {
       if (!seen.has(n)) {
         seen.add(n);
@@ -1268,6 +1287,20 @@
     });
     document.getElementById('import-preview-box').style.display = 'block';
     renderPreviewCloud();
+  }
+
+  // 实时编辑模式：把核对区的勾选状态立即同步为生效名单（老同学的统计与请假标记原样保留）
+  function applyLiveEdit() {
+    if (!liveEditRoster) return;
+    currentStudents = previewList
+      .filter(item => item.selected)
+      .map(item => {
+        const old = currentStudents.find(s => s.name === item.name);
+        return { name: item.name, pickCount: old ? old.pickCount : 0, isLeave: old ? !!old.isLeave : false };
+      });
+    renderStudentMatrix();
+    updateDashboardStats();
+    saveState();
   }
 
   function renderPreviewCloud() {
@@ -1659,8 +1692,13 @@
         if (delBtn) {
           e.stopPropagation();
           const idx = parseInt(delBtn.dataset.deleteIdx, 10);
+          const removedName = previewList[idx] ? previewList[idx].name : '';
           previewList.splice(idx, 1);
           renderPreviewCloud();
+          if (liveEditRoster) {
+            applyLiveEdit();
+            if (removedName) showToast(`已从名单移除「${removedName}」并立即生效`, 'info', 2000);
+          }
           return;
         }
         const chip = e.target.closest('[data-preview-idx]');
@@ -1669,6 +1707,7 @@
           if (previewList[idx]) {
             previewList[idx].selected = !previewList[idx].selected;
             renderPreviewCloud();
+            applyLiveEdit();
           }
         }
       });
@@ -1679,6 +1718,7 @@
       btnSelectAll.addEventListener('click', () => {
         previewList.forEach(item => item.selected = true);
         renderPreviewCloud();
+        applyLiveEdit();
       });
     }
 
@@ -1687,6 +1727,7 @@
       btnInvert.addEventListener('click', () => {
         previewList.forEach(item => item.selected = !item.selected);
         renderPreviewCloud();
+        applyLiveEdit();
       });
     }
 
@@ -1709,13 +1750,21 @@
       previewList.unshift({ name: n, selected: true });
       inputAddCustom.value = '';
       renderPreviewCloud();
-      showToast(`已添加同学「${n}」`, 'info', 1500);
+      if (liveEditRoster) {
+        applyLiveEdit();
+        showToast(`已添加「${n}」并立即生效`, 'info', 2000);
+      } else {
+        showToast(`已添加「${n}」，点【导入使用】后生效`, 'info', 2500);
+      }
     }
 
     if (btnAddCustom) btnAddCustom.addEventListener('click', handleCustomAddName);
     if (inputAddCustom) {
       inputAddCustom.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
+          // 中文输入法组词状态下按回车是"确认候选字上屏"，不是提交添加；
+          // 此前 preventDefault 会拦掉上屏，导致手打中文姓名无法输入
+          if (e.isComposing || e.keyCode === 229) return;
           e.preventDefault();
           handleCustomAddName();
         }
