@@ -332,6 +332,17 @@
         <div id="import-panel-ocr" class="hidden">
           <input type="file" id="file-input-ocr" accept="image/*" style="display:none;">
           
+          <div class="ocr-native-hint-bar">
+            <span class="hint-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </span>
+            <span class="hint-text">
+              <strong>复杂座次表/反光照片：</strong>可直接将照片拖到项目目录下的 <code>本地识图助手.bat</code>，调用 Windows 原生神经引擎 0.3 秒提取全部姓名！
+            </span>
+          </div>
+
           <div class="ocr-dropzone" id="ocr-dropzone-area">
             <div class="dropzone-icon">
               <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6">

@@ -716,7 +716,10 @@
     '高一', '高二', '高三', '初一', '初二', '初三', '大一', '大二', '大三', '大四',
     '一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '七年级', '八年级', '九年级',
     '一班', '二班', '三班', '四班', '五班', '六班', '七班', '八班', '九班', '十班',
-    '月考', '期中', '期末', '考试', '测试', '阶段', '测验', '模拟', '联考', '总评', '无'
+    '讲桌', '讲台', '黑板', '大门', '后门', '前门', '走廊', '靠窗',
+    '第一排', '第二排', '第三排', '第四排', '第五排', '第六排', '第七排', '第八排',
+    '第一组', '第二组', '第三组', '第四组', '第五组', '第六组', '第七组', '第八组',
+    '月考', '期中', '期末', '考试', '测试', '阶段', '测验', '模拟', '联考', '总评', '无', '共人', '男女'
   ]);
 
   function normalizeCellToName(cell) {
@@ -735,19 +738,17 @@
     s = s.replace(/[\s\u3000\u00A0]+/g, '');
     // 6. 去除纯数字与多余标点
     s = s.replace(/[\d\+\-\、\)\）\]\】\:\：\_]+/g, '');
-    s = s.replace(/[,，。;；/\\|!！?？~～'\"“”‘’]/g, '');
+    s = s.replace(/[,，。;；/\\|!！?？~～'\"“”‘’\[\]\{\}]/g, '');
     return s.trim();
   }
 
   function isRealStudentName(raw) {
     const s = normalizeCellToName(raw);
-    if (!s || s.length < 2 || s.length > 12) return false;
+    if (!s || s.length < 2 || s.length > 6) return false;
     if (NON_STUDENT_LABELS.has(s)) return false;
-    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注)/.test(s)) return false;
+    if (/(最高分|最低分|平均分|及格|优秀|总分|赋分|分析|报告|统计|花名册|成绩单|考勤表|年级|班级|委员|课代表|组长|考试|测验|学校|职务|备注|讲桌|讲台)/.test(s)) return false;
     // 纯中文名字 (2-5字)，或带间隔号的少数民族名字 (2-12字，如 买买提·艾山)
     if (/^[\u4e00-\u9fa5]{2,5}(·[\u4e00-\u9fa5]{2,8})?$/.test(s)) return true;
-    // 英文拼音名字 (如 Alice Smith, Li Ming)
-    if (/^[A-Za-z]+(\s[A-Za-z]+)?$/.test(s) && s.length >= 3 && s.length <= 20) return true;
     return false;
   }
 
@@ -937,7 +938,7 @@
     }
   }
 
-  // --- 图像预处理增强 (灰度化、对比度动态拉伸，大幅提升花名册照片识别率) ---
+  // --- 图像预处理增强 (温和自适应对比度，大幅提升座次表及反光照片识别率) ---
   function preprocessImageForOcr(imageSource) {
     const canvas = document.createElement('canvas');
     let width = imageSource.naturalWidth || imageSource.width || 800;
@@ -975,17 +976,15 @@
         if (g > maxGray) maxGray = g;
       }
 
-      // 对比度动态拉伸
+      // 温和对比度动态拉伸，避免粗暴二值化产生黑斑
       const range = maxGray - minGray;
-      if (range > 25) {
+      if (range > 35) {
         for (let i = 0; i < data.length; i += 4) {
           const g = grays[i / 4];
           const stretched = Math.min(255, Math.max(0, ((g - minGray) / range) * 255));
-          // 强化黑白对比 (使纸张底色更白，字迹更黑)
-          const finalVal = stretched < 145 ? (stretched * 0.5) | 0 : Math.min(255, (stretched * 1.15) | 0);
-          data[i] = finalVal;
-          data[i + 1] = finalVal;
-          data[i + 2] = finalVal;
+          data[i] = stretched;
+          data[i + 1] = stretched;
+          data[i + 2] = stretched;
         }
         ctx.putImageData(imgData, 0, 0);
       }
@@ -1022,7 +1021,7 @@
 
       // 1. 过滤花名册总标题与纯表头行
       if (/(花名册|成绩单|座次表|座位表|学生表|考勤表|登记表|点名册)/.test(line) && line.length > 4) return;
-      if (/(序号|学号|姓名|性别|职务|备注|成绩|排名|考号|考场)/.test(line) && !/\d{2,}/.test(line)) return;
+      if (/(序号|学号|姓名|性别|职务|备注|成绩|排名|考号|考场|讲桌|讲台)/.test(line) && !/\d{2,}/.test(line)) return;
 
       // 2. 规范化少数民族居中点 (在标点清洗之前处理)
       line = line.replace(/([\u4e00-\u9fa5])\s*[•\.\*·・]\s*([\u4e00-\u9fa5])/g, '$1·$2');
@@ -1060,7 +1059,7 @@
     return candidates;
   }
 
-  // --- 图片文字 OCR 解析 (Tesseract.js 本地极速轻量模型与全流程透明化) ---
+  // --- 图片文字 OCR 解析 (支持 Windows 本地原生极速引擎 + 浏览器本地 Tesseract 双引擎) ---
   async function handleImageOcr(file) {
     if (!file) return;
     if (isOcrProcessing) {
@@ -1084,21 +1083,59 @@
     if (dropzone) dropzone.style.display = 'none';
     if (previewContainer) previewContainer.style.display = 'flex';
     if (statusBox) statusBox.style.display = 'block';
-    if (statusText) statusText.textContent = '正在准备文字识别引擎...';
-    if (statusPercent) statusPercent.textContent = '0%';
-    if (progressFill) progressFill.style.width = '0%';
-
-    if (typeof Tesseract === 'undefined') {
-      if (statusBox) statusBox.style.display = 'none';
-      if (rawContainer) rawContainer.style.display = 'block';
-      showToast('图片文字识别组件未加载（初次使用需联网加载轻量字典），可直接在下方文本框输入名单', 'warning', 4500);
-      return;
-    }
+    if (statusText) statusText.textContent = '正在检测本地高精度识别引擎...';
+    if (statusPercent) statusPercent.textContent = '10%';
+    if (progressFill) progressFill.style.width = '10%';
 
     isOcrProcessing = true;
 
+    // 引擎 1：优先尝试本地 Windows 原生神经识别服务 (端口 8989)
     try {
-      // 1. 先将图片载入并执行增强预处理
+      const pingController = new AbortController();
+      const pingTimeout = setTimeout(() => pingController.abort(), 600);
+      const pingRes = await fetch('http://127.0.0.1:8989/ping', { signal: pingController.signal }).catch(() => null);
+      clearTimeout(pingTimeout);
+
+      if (pingRes && pingRes.ok) {
+        if (statusText) statusText.textContent = '正在使用 Windows 原生超清引擎解析照片...';
+        if (statusPercent) statusPercent.textContent = '50%';
+        if (progressFill) progressFill.style.width = '50%';
+
+        const ocrRes = await fetch('http://127.0.0.1:8989/ocr', {
+          method: 'POST',
+          body: file
+        });
+        const ocrData = await ocrRes.json();
+
+        if (ocrData.success && ocrData.names && ocrData.names.length > 0) {
+          if (statusText) statusText.textContent = `Windows 离线原生引擎识别完成！提取到 ${ocrData.names.length} 人`;
+          if (statusPercent) statusPercent.textContent = '100%';
+          if (progressFill) progressFill.style.width = '100%';
+
+          if (rawTextarea) rawTextarea.value = ocrData.rawText || (ocrData.names.join(' '));
+          if (rawContainer) rawContainer.style.display = 'block';
+
+          showImportPreview(ocrData.names);
+          showToast(`已通过 Windows 原生高精度引擎成功识别 ${ocrData.names.length} 位同学！`, 'success', 3500);
+          isOcrProcessing = false;
+          return;
+        }
+      }
+    } catch (e) {
+      console.log('Local OCR bridge not active, using in-browser engine');
+    }
+
+    // 引擎 2：浏览器内置轻量 Tesseract 引擎 (PSM 11 稀疏网格模式)
+    if (typeof Tesseract === 'undefined') {
+      isOcrProcessing = false;
+      if (statusBox) statusBox.style.display = 'none';
+      if (rawContainer) rawContainer.style.display = 'block';
+      showToast('可双击目录下的【本地识图助手.bat】秒级识别座次表，或在下方文本框输入名单', 'warning', 5000);
+      return;
+    }
+
+    try {
+      // 1. 先将图片载入并执行温和增强预处理
       const img = new Image();
       await new Promise((resolve, reject) => {
         img.onload = resolve;
@@ -1106,25 +1143,30 @@
         img.src = objectUrl;
       });
 
-      if (statusText) statusText.textContent = '正在优化图片对比度与清晰度...';
+      if (statusText) statusText.textContent = '正在优化图片清晰度...';
       const enhancedCanvas = preprocessImageForOcr(img);
 
-      if (statusText) statusText.textContent = '正在加载中文识别核心...';
+      if (statusText) statusText.textContent = '正在加载汉字识别核心...';
+      if (statusPercent) statusPercent.textContent = '35%';
+      if (progressFill) progressFill.style.width = '35%';
 
-      // 2. 使用高速 1.7MB 极速模型字典
+      // 2. 使用高速 1.7MB 极速模型字典并配置 PSM 11 稀疏排版扫描
       const worker = await Tesseract.createWorker('chi_sim', 1, {
         langPath: 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast',
         gzip: true,
         logger: m => {
           if (m.status === 'recognizing text') {
-            const pct = Math.round((m.progress || 0) * 100);
-            if (statusText) statusText.textContent = `正在逐行精准扫描文字 (${pct}%)...`;
+            const pct = 35 + Math.round((m.progress || 0) * 65);
+            if (statusText) statusText.textContent = `正在逐格精准扫描文字 (${pct}%)...`;
             if (statusPercent) statusPercent.textContent = `${pct}%`;
             if (progressFill) progressFill.style.width = `${pct}%`;
-          } else if (m.status === 'loading language traineddata') {
-            if (statusText) statusText.textContent = '正在初始化语言文字字典...';
           }
         }
+      });
+
+      // 关键参数：设置 PSM 11 (Sparse Text)，避免表格网格线切断文字流
+      await worker.setParameters({
+        tessedit_pageseg_mode: '11'
       });
 
       const res = await worker.recognize(enhancedCanvas);
@@ -1136,7 +1178,7 @@
       if (statusPercent) statusPercent.textContent = '100%';
       if (progressFill) progressFill.style.width = '100%';
 
-      // 3. 将识别到的原始文字填充到文本框，彻底消除“黑盒”感，让用户随时核对修改
+      // 3. 将识别到的原始文字填充到文本框
       if (rawTextarea) rawTextarea.value = text.trim();
       if (rawContainer) rawContainer.style.display = 'block';
 
@@ -1147,9 +1189,9 @@
         isOcrProcessing = false;
         if (extracted && extracted.length > 0) {
           showImportPreview(extracted);
-          showToast(`已从图片中成功提取 ${extracted.length} 位同学`, 'success', 3500);
+          showToast(`已从图片中提取出 ${extracted.length} 位同学`, 'success', 3500);
         } else {
-          showToast('已提取图片文字，但未能自动匹配到标准姓名。请在上方文本框中核对后点击【重新提取】', 'warning', 4500);
+          showToast('手机拍照反光或网格线较重，推荐直接将图片拖到【本地识图助手.bat】上秒级识别', 'warning', 5500);
         }
       }, 400);
 
@@ -1158,7 +1200,7 @@
       isOcrProcessing = false;
       if (statusText) statusText.textContent = '识别遇到异常';
       if (rawContainer) rawContainer.style.display = 'block';
-      showToast('图片识别遇到异常，可在上方文本框直接输入或粘贴名单', 'warning', 4000);
+      showToast('图片识别遇到异常，推荐直接将图片拖到【本地识图助手.bat】上秒级识别', 'warning', 4500);
     }
   }
 

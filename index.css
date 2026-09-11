@@ -1045,6 +1045,31 @@ html, body {
   margin-top: 12px;
 }
 
+/* 本地高精度识图引导条 */
+.ocr-native-hint-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--accent-light);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--accent-primary);
+  line-height: 1.4;
+}
+
+.ocr-native-hint-bar code {
+  background: var(--card-bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 /* 图片预览及进度条 */
 .ocr-preview-container {
   display: flex;
