@@ -311,7 +311,10 @@
     }
 
     const rowCount = Math.max(1, Math.ceil(currentStudents.length / 10));
-    container.style.gridTemplateRows = `repeat(${rowCount}, minmax(0, 1fr))`;
+    const isCompact = window.innerHeight <= 720;
+    const minH = isCompact ? '32px' : '38px';
+    const maxH = isCompact ? '44px' : '58px';
+    container.style.gridTemplateRows = `repeat(${rowCount}, minmax(${minH}, ${maxH}))`;
     container.style.overflowX = 'hidden';
     container.style.overflowY = rowCount > 8 ? 'auto' : 'hidden';
 
@@ -328,8 +331,8 @@
 
       return `
         <div class="${cellClasses.join(' ')}" id="matrix-cell-${idx}" title="${titleHint}" data-idx="${idx}">
-          <span>${s.name}</span>
-          ${isPicked && !isLeave ? `<span class="count-badge">${s.pickCount}</span>` : ''}
+          <span class="cell-name">${s.name}</span>
+          ${isPicked ? `<span class="count-badge">${s.pickCount}</span>` : ''}
         </div>
       `;
     }).join('');
