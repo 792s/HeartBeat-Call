@@ -15,7 +15,13 @@
     fast:   { totalSteps: 20, baseInterval: 45,  decelStep: 14 }
   };
 
-  const STORAGE_KEY = 'CLASS_RANDOM_PICKER_DASHBOARD_V2';
+  // 存储键按运行形态隔离：
+  // 班级版（带内置种子）沿用种子写入的键；母版使用独立键——
+  // 否则 file:// 页面共享浏览器存储，班级版的名单会"串"进母版，
+  // 造成"母版里凭空出现班级名单"的问题。
+  const STORAGE_KEY = (typeof window !== 'undefined' && window.__INITIAL_CLASS_DATA__)
+    ? 'CLASS_RANDOM_PICKER_DASHBOARD_V2'
+    : 'CLASS_RANDOM_PICKER_MASTER_V1';
   const THEME_STORAGE_KEY = 'CLASS_RANDOM_PICKER_THEME';
 
   let currentStudents = []; // 当前名单列表 { name, pickCount, isLeave }

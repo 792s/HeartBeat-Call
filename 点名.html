@@ -2173,9 +2173,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     slow:   { totalSteps: 32, baseInterval: 120, decelStep: 22 },
     normal: { totalSteps: 26, baseInterval: 75,  decelStep: 18 },
     fast:   { totalSteps: 20, baseInterval: 45,  decelStep: 14 }
-  };
-
-  const STORAGE_KEY = 'CLASS_RANDOM_PICKER_DASHBOARD_V2';
+  };
+  const STORAGE_KEY = (typeof window !== 'undefined' && window.__INITIAL_CLASS_DATA__)
+    ? 'CLASS_RANDOM_PICKER_DASHBOARD_V2'
+    : 'CLASS_RANDOM_PICKER_MASTER_V1';
   const THEME_STORAGE_KEY = 'CLASS_RANDOM_PICKER_THEME';
 
   let currentStudents = []; // 当前名单列表 { name, pickCount, isLeave }
