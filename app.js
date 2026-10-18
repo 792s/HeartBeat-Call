@@ -33,7 +33,8 @@
   let isRosterLocked = false; // 是否开启防误触锁定模式
   let drawCount = 1;        // 单次抽取人数 (1人/2人/4人)
   let lastPickedNames = []; // 供撤销所用
-  let hideSidebar = false;  // 是否隐藏右侧排行榜（大字模式）
+  let hideTopList = false;   // 是否隐藏提问统计榜
+  let hideHistory = false;   // 是否隐藏点名记录
   let currentTheme = 'light'; // 主题：light 或 dark
 
   let audioCtx = null;
@@ -143,7 +144,9 @@
         history: pickHistory,
         noRepeat,
         isRosterLocked,
-        hideSidebar,
+        hideTopList,
+        hideHistory,
+        hideSidebar: hideTopList && hideHistory,
         className: document.getElementById('current-class-name').textContent
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -181,18 +184,25 @@
 
   function syncSidebarUI() {
     const grid = document.querySelector('.main-dashboard-grid');
-    const btnShow = document.getElementById('btn-show-sidebar');
-    const btnHide = document.getElementById('btn-hide-sidebar');
+    const group = document.querySelector('.sidebar-panel-group');
+    const topPanel = document.getElementById('panel-top-list');
+    const historyPanel = document.getElementById('panel-history');
+    const btnShowTop = document.getElementById('btn-show-topl');
+    const btnHideTop = document.getElementById('btn-hide-topl');
+    const btnShowHistory = document.getElementById('btn-show-history');
+    const btnHideHistory = document.getElementById('btn-hide-history');
     if (!grid) return;
-    if (hideSidebar) {
-      grid.classList.add('sidebar-hidden');
-      if (btnHide) btnHide.classList.add('active');
-      if (btnShow) btnShow.classList.remove('active');
-    } else {
-      grid.classList.remove('sidebar-hidden');
-      if (btnShow) btnShow.classList.add('active');
-      if (btnHide) btnHide.classList.remove('active');
-    }
+    const bothHidden = hideTopList && hideHistory;
+    const oneHidden = !bothHidden && (hideTopList || hideHistory);
+    grid.classList.toggle('sidebar-hidden', bothHidden);
+    grid.classList.toggle('one-panel', oneHidden);
+    if (group) group.classList.toggle('single-panel', oneHidden);
+    if (topPanel) topPanel.classList.toggle('panel-hidden', hideTopList);
+    if (historyPanel) historyPanel.classList.toggle('panel-hidden', hideHistory);
+    if (btnShowTop) btnShowTop.classList.toggle('active', !hideTopList);
+    if (btnHideTop) btnHideTop.classList.toggle('active', hideTopList);
+    if (btnShowHistory) btnShowHistory.classList.toggle('active', !hideHistory);
+    if (btnHideHistory) btnHideHistory.classList.toggle('active', hideHistory);
   }
 
   function loadState() {
@@ -224,7 +234,13 @@
         pickHistory = initialData.history || [];
         noRepeat = !!initialData.noRepeat;
         isRosterLocked = !!initialData.isRosterLocked;
-        hideSidebar = !!initialData.hideSidebar;
+        if (typeof initialData.hideTopList === 'boolean' || typeof initialData.hideHistory === 'boolean') {
+          hideTopList = !!initialData.hideTopList;
+          hideHistory = !!initialData.hideHistory;
+        } else {
+          hideTopList = !!initialData.hideSidebar;
+          hideHistory = !!initialData.hideSidebar;
+        }
         const savedName = initialData.className || '授课班级';
         document.getElementById('current-class-name').textContent = savedName;
         document.getElementById('hero-name-text').textContent = '准备就绪 · 点击点名';
@@ -248,7 +264,13 @@
           pickHistory = data.history || [];
           noRepeat = !!data.noRepeat;
           isRosterLocked = !!data.isRosterLocked;
-          hideSidebar = !!data.hideSidebar;
+          if (typeof data.hideTopList === 'boolean' || typeof data.hideHistory === 'boolean') {
+            hideTopList = !!data.hideTopList;
+            hideHistory = !!data.hideHistory;
+          } else {
+            hideTopList = !!data.hideSidebar;
+            hideHistory = !!data.hideSidebar;
+          }
           const savedName = data.className || '我的班级';
           document.getElementById('current-class-name').textContent = savedName;
           document.getElementById('hero-name-text').textContent = '点击开始点名';
@@ -1343,23 +1365,41 @@
       });
     }
 
-    // 侧边栏/排行榜显隐切换 (大字模式)
-    const btnShowSide = document.getElementById('btn-show-sidebar');
-    const btnHideSide = document.getElementById('btn-hide-sidebar');
-    if (btnShowSide) {
-      btnShowSide.addEventListener('click', () => {
-        hideSidebar = false;
+    // 两个榜单分别显隐
+    const btnShowTop = document.getElementById('btn-show-topl');
+    const btnHideTop = document.getElementById('btn-hide-topl');
+    const btnShowHistory = document.getElementById('btn-show-history');
+    const btnHideHistory = document.getElementById('btn-hide-history');
+    if (btnShowTop) {
+      btnShowTop.addEventListener('click', () => {
+        hideTopList = false;
         syncSidebarUI();
         saveState();
-        showToast('已恢复双栏显示', 'info', 1500);
+        showToast('已显示提问统计榜', 'info', 1200);
       });
     }
-    if (btnHideSide) {
-      btnHideSide.addEventListener('click', () => {
-        hideSidebar = true;
+    if (btnHideTop) {
+      btnHideTop.addEventListener('click', () => {
+        hideTopList = true;
         syncSidebarUI();
         saveState();
-        showToast('已开启单栏大字模式', 'info', 1500);
+        showToast('已隐藏提问统计榜', 'info', 1200);
+      });
+    }
+    if (btnShowHistory) {
+      btnShowHistory.addEventListener('click', () => {
+        hideHistory = false;
+        syncSidebarUI();
+        saveState();
+        showToast('已显示点名记录', 'info', 1200);
+      });
+    }
+    if (btnHideHistory) {
+      btnHideHistory.addEventListener('click', () => {
+        hideHistory = true;
+        syncSidebarUI();
+        saveState();
+        showToast(hideTopList && hideHistory ? '两个榜单已隐藏，进入单栏大字模式' : '已隐藏点名记录', 'info', 1400);
       });
     }
 
@@ -1871,6 +1911,8 @@
     history: [],
     noRepeat: false,
     isRosterLocked: false,
+    hideTopList: false,
+    hideHistory: false,
     hideSidebar: false,
     className: ${JSON.stringify(className)},
     theme: ${JSON.stringify(currentTheme)}

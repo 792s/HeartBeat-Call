@@ -96,6 +96,8 @@ function buildClassVersion(html, className, names) {
     history: [],
     noRepeat: false,
     isRosterLocked: false,
+    hideTopList: false,
+    hideHistory: false,
     hideSidebar: false,
     className: ${JSON.stringify(className)},
     theme: ${JSON.stringify(theme)}

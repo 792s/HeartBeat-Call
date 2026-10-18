@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="课堂随机点名与互动空间">
+  <meta name="description" content="上课点名软件">
   <meta name="author" content="shen">
-  <title>课堂点名</title>
+  <title>上课点名软件</title>
   <link rel="stylesheet" href="index.css">
   <!-- 引入 GSAP 3 动画引擎 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -127,7 +127,7 @@
       <!-- 右侧榜单面板 -->
       <aside class="sidebar-panel-group">
         <!-- 提问统计 -->
-        <div class="panel-section">
+        <div class="panel-section" id="panel-top-list">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" class="panel-icon">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
@@ -140,7 +140,7 @@
         </div>
 
         <!-- 点名记录 -->
-        <div class="panel-section">
+        <div class="panel-section" id="panel-history">
           <h3 class="panel-title">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="panel-icon">
               <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/>
@@ -244,12 +244,19 @@
           </div>
         </div>
 
-        <!-- 4. 排行榜显示模式 -->
+        <!-- 4. 榜单显示 -->
         <div class="setting-row">
-          <label class="setting-label">右侧统计面板</label>
+          <label class="setting-label">提问统计榜</label>
           <div class="config-pill-group cols-2">
-            <button class="config-btn active" id="btn-show-sidebar">双栏显示</button>
-            <button class="config-btn" id="btn-hide-sidebar">单栏大字 (主屏)</button>
+            <button class="config-btn active" id="btn-show-topl">显示</button>
+            <button class="config-btn" id="btn-hide-topl">隐藏</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">点名记录</label>
+          <div class="config-pill-group cols-2">
+            <button class="config-btn active" id="btn-show-history">显示</button>
+            <button class="config-btn" id="btn-hide-history">隐藏</button>
           </div>
         </div>
 

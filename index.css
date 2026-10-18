@@ -413,6 +413,19 @@ html, body {
   overflow: hidden;
 }
 
+.sidebar-panel-group.single-panel {
+  grid-template-columns: 1fr;
+}
+
+.panel-section.panel-hidden {
+  display: none !important;
+}
+
+.main-dashboard-grid.sidebar-hidden .hero-name-text {
+  font-size: clamp(2.8rem, 6vw, 4.8rem);
+  line-height: 1.15;
+}
+
 .panel-section {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -1417,6 +1430,9 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: min(760px, calc(100vw - 40px));
+  white-space: normal;
+  line-height: 1.45;
 }
 
 .toast.success {
